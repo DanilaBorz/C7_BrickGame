@@ -1,0 +1,71 @@
+SHELL = /bin/sh
+
+CFLAGS = -Wall -Wextra -Werror -std=c11
+LDFLAGS = -lcheck -lm
+SRC = brick_game/tetris/backend.c gui/cli/frontend.c brick_game/tetris/tetris.c
+GCOV_FLAGS = --coverage -fprofile-arcs -ftest-coverage
+
+OS_NAME = $(shell uname)
+
+ifeq (${OS}, Linux)
+	LDFLAGS_TEST = -lcheck  -lsubunit -lm
+else ifeq (${OS}, Darwin)
+	LDFLAGS_TEST = -lcheck -lm
+else
+	LDFLAGS_TEST = -lcheck
+endif
+
+.PHONY: all game/libtetris.a install uninstall test gcov_report format format-fix cppcheck valgrind clean
+
+all: clear install
+
+game/libtetris.a: $(SRC)
+	mkdir -p game
+	gcc $(CFLAGS) -c $(SRC)
+	ar rcs game/libtetris.a *.o
+	mv *.o game
+
+install: clean game/libtetris.a
+	gcc $(CFLAGS)  brick_game/tetris/tetris.c -lncurses -Lbuild -ltetris $(LDFLAGS) -o game/tetris
+
+run:
+	game/tetris
+
+uninstall:
+	rm -rf game
+
+clean:
+	rm -rf game gcov
+
+
+test: clean game/libtetris.a
+	gcc $(CFLAGS) unit_test/unit_test.c -lncurses -Lbuild -ltetris $(LDFLAGS) -o unit_test/unit_test
+	cd unit_test && ./unit_test
+
+gcov_report: clean game/libtetris.a
+	mkdir -p gcov
+	gcc $(CFLAGS) $(GCOV_FLAGS) unit_test/unit_test.c brick_game/tetris/backend.c -lncurses -Lbuild -ltetris $(LDFLAGS) -o gcov/gcov_test
+	cd gcov && ./gcov_test
+	lcov --capture --directory . --output-file gcov/coverage.info
+	lcov --remove gcov/coverage.info '*unit_test/*' --output-file gcov/coverage.info
+	genhtml -o gcov/report gcov/coverage.info
+	#$(OPEN) gcov/report/brick_game/tetris/index.html
+
+format:
+	@test -f .clang-format || (echo "Error: .clang-format file not found!" && exit 1)
+	@find . -type f -name "*.c" -exec clang-format -n {} \;
+	@find . -type f -name "*.h" -exec clang-format -n {} \;
+
+format-fix:
+	@test -f .clang-format || (echo "Error: .clang-format file not found!" && exit 1)
+	@find . -type f -name "*.c" -exec clang-format -i {} \;
+	@find . -type f -name "*.h" -exec clang-format -i {} \;
+
+valgrind: test
+	cd unit_test && valgrind --tool=memcheck --leak-check=yes ./unit_test
+	
+cppcheck:
+	@cppcheck --enable=all --std=c11 --platform=unix64 --suppress=missingIncludeSystem brick_game/tetris/tetris.c unit_test/unit_test.c
+
+clear:
+	clear
