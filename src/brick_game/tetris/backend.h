@@ -9,6 +9,7 @@
 #include <math.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <sys/time.h>
 #include "tetris.h"
 
 typedef enum {
