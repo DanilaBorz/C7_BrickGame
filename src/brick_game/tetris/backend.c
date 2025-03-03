@@ -106,6 +106,95 @@ void choose_figure(int figure_random, int **figure, int size) {
   }
 }
 
+void figure_spawn(GameState_t *gs) {
+  free_matrix(gs->figure_size, gs->figure);
+  gs->figure = gs->next_figure;
+  gs->figure_size = gs->next_figure_size;
+
+  int size;
+  gs->next_figure = figure_gen(&size);
+  gs->next_figure_size = size;
+
+  if (gs->figure_size == 2) {
+    gs->x = 4;
+  }
+  else 
+    gs->x = 3;
+
+  gs->y = 0;
+
+  gs->time = get_time();
+  gs->status = Moving;
+}
+
+void go_left(GameState_t *gs) {
+  bool flag = true;
+  for (int i = 0; i < gs->figure_size; i++) {
+    for (int j = 0; j < gs->figure_size; j++) {
+      int x = gs->x + j - 1;
+      int y = gs->y + i;
+      if (gs->figure[i][j] == 1 && ( x < 0 || x >= FIELD_X || gs->field[y][x] == 1)) {
+        flag = false;
+      }
+    }
+  if (flag) 
+    gs->x--;
+  }
+}
+
+void go_right(GameState_t *gs) {
+  bool flag = true;
+  for (int i = 0; i < gs->figure_size; i++) {
+    for (int j = 0; j < gs->figure_size; j++) {
+      int x = gs->x + j + 1;
+      int y = gs->y + i;
+      if (gs->figure[i][j] == 1 && ( x < 0 || x >= FIELD_X || gs->field[y][x] == 1)) {
+        flag = false;
+      }
+    }
+  if (flag) 
+    gs->x++;
+  }
+}
+
+void go_down(GameState_t *gs) {
+  bool flag = true;
+  for (int i = 0; i < gs->figure_size; i++) {
+    for (int j = 0; j < gs->figure_size; j++) {
+      int x = gs->x + j;
+      int y = gs->y + i + 1;
+      if (gs->figure[i][j] == 1 && ( y < 0 || y >= FIELD_Y || gs->field[y][x] == 1)) {
+        flag = false;
+      }
+    }
+  if (flag) 
+    gs->y++;
+  }
+}
+
+void figure_move(GameState_t *gs, UserAction_t action) {
+  switch (action) {
+    case Left:
+       if (!gs->pause) go_left(gs);
+      break;
+    case Right:
+      if(!gs->pause) go_right(gs);
+      break;
+    case Down:
+      if(!gs->pause) go_down(gs);
+      break;
+    case Pause:
+      gs->pause = !gs->pause;
+      break;
+    case Action:
+      //VRASCHAT'
+      break;
+    case Terminate:
+      //KONEC IGRI ???
+      break;
+  }
+}
+
 bool top_line_check(GameState_t *gs) {
   bool flag = false;
 
@@ -127,5 +216,24 @@ void line_shift(GameState_t *gs, int i) {
 void top_line_zeros(GameState_t *gs) {
   for (int j = 0; j < FIELD_X; j++) {
     gs->field[0][j] = 0;
+  }
+}
+
+void lines_proccesing(GameState_t *gs) {
+
+  for (int i = FIELD_Y - 1; i >= 0; i--) {
+    bool flag = true;
+
+    for (int j = 0; j < FIELD_X && flag; j++) {
+      if (gs->field[i][j] == 0) {
+        flag = false;
+      }
+    }
+
+    if (flag) {
+      line_shift(gs, i);
+      top_line_zeros(gs);
+      i++;
+    }
   }
 }
