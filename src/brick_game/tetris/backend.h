@@ -49,10 +49,13 @@ typedef struct {
 
 long long get_time();
 bool timer(GameState_t *gs, int delay);
-int **create_matrix(int N, int M);
-void copy_matrix(int N, int M, int **src_matrix, int **dest_matrix);
-void free_matrix(int N, int **matrix);
+int **create_matrix(int Y, int X);
+void copy_matrix(int Y, int X, int **src_matrix, int **dest_matrix);
+void free_matrix(int Y, int **matrix);
 int **figure_gen(int *size);
 void choose_figure(int figure_random, int **figure, int size);
+bool top_line_check(GameState_t *gs);
+void line_shift(GameState_t *gs, int i);
+void top_line_zeros(GameState_t *gs);
 
 #endif

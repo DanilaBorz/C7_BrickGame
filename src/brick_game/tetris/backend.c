@@ -19,12 +19,12 @@ bool timer(GameState_t *gs, int delay) {
   return result;
 }
 
-int **create_matrix(int N, int M) {
-  int **result = (int **)calloc(N, sizeof(int *));
+int **create_matrix(int Y, int X) {
+  int **result = (int **)calloc(Y, sizeof(int *));
 
   if (result != NULL) {
-    for (int i = 0; i < N; i++) {
-      result[i] = (int *)calloc(M, sizeof(int));
+    for (int i = 0; i < Y; i++) {
+      result[i] = (int *)calloc(X, sizeof(int));
 
       if (result[i] == NULL) {
         free_matrix(i, result);
@@ -36,17 +36,17 @@ int **create_matrix(int N, int M) {
   return result;
 }
 
-void copy_matrix(int N, int M, int **src_matrix, int **dest_matrix) {
-  for (int i = 0; i < N; i++) {
-    for (int j = 0; j < M; j++) {
+void copy_matrix(int Y, int X, int **src_matrix, int **dest_matrix) {
+  for (int i = 0; i < Y; i++) {
+    for (int j = 0; j < X; j++) {
       dest_matrix[i][j] = src_matrix[i][j];
     }
   }
 }
 
-void free_matrix(int N, int **matrix) {
+void free_matrix(int Y, int **matrix) {
   if (matrix != NULL) {
-    for (int i = 0; i < N; i++) {
+    for (int i = 0; i < Y; i++) {
       free(matrix[i]);
     }
     free(matrix);
@@ -103,5 +103,29 @@ void choose_figure(int figure_random, int **figure, int size) {
     if (x < size && y < size) {
       figure[x][y] = 1;
     }
+  }
+}
+
+bool top_line_check(GameState_t *gs) {
+  bool flag = false;
+
+  for (int j = 0; j < FIELD_X && !flag; j++) {
+    flag = gs->field[0][j] == 1;
+  }
+
+  return flag;
+}
+
+void line_shift(GameState_t *gs, int i) {
+  for (int j = i; j > 0; j--) {
+    for (int k = 0; k < FIELD_X; k++) {
+      gs->field[j][k] = gs->field[j - 1][k];
+    }
+  }
+}
+
+void top_line_zeros(GameState_t *gs) {
+  for (int j = 0; j < FIELD_X; j++) {
+    gs->field[0][j] = 0;
   }
 }
