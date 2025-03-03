@@ -1,0 +1,57 @@
+#ifndef BACKEND_H
+#define BACKEND_H
+
+#define DELAY 1000
+#define FIGURES 7
+#define X_START 4
+#define Y_START 0
+
+#include <math.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include "tetris.h"
+
+typedef enum {
+  Start,
+  Pause,
+  Terminate,
+  Left,
+  Right,
+  Up,
+  Down,
+  Action
+} UserAction_t;
+
+typedef enum {
+  Initial,
+  Spawn,
+  Moving,
+  Shifting,
+  Attaching,
+  GameOver
+} GameStatus_t;
+
+typedef struct {
+  int **field;
+  int **figure;
+  int figure_size;
+  int **next_figure;
+  int next_figure_size;
+  int x;
+  int y;
+  int status;
+  int speed;
+  bool pause;
+  bool is_playing;
+  long long time;
+} GameState_t;
+
+long long get_time();
+bool timer(GameState_t *gs, int delay);
+int **create_matrix(int N, int M);
+void copy_matrix(int N, int M, int **src_matrix, int **dest_matrix);
+void free_matrix(int N, int **matrix);
+int **figure_gen(int *size);
+void choose_figure(int figure_random, int **figure, int size);
+
+#endif
