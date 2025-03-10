@@ -3,8 +3,8 @@
 
 #define FIELD_Y 20  // rows
 #define FIELD_X 10  // columns
-#include "../../gui/cli/frontend.h"
-#include "backend.h"
+
+#include <sys/time.h>
 
 typedef struct {
   int **field;

@@ -1,5 +1,5 @@
 #include "backend.h"
-
+#include "../../gui/cli/frontend.h"
 long long get_time() {
   struct timeval t;
   gettimeofday(&t, NULL);
@@ -231,27 +231,20 @@ void go_rotate(GameState_t *gs) {
 }
 
 void figure_move(GameState_t *gs, UserAction_t action) {
-  switch (action) {
-    case Left:
-      if (!gs->pause) go_left(gs);
-      break;
-    case Right:
-      if (!gs->pause) go_right(gs);
-      break;
-    case Down:
-      if (!gs->pause) go_down(gs);
-      break;
-    case Pause:
-      gs->pause = !gs->pause;
-      break;
-    case Action:
-      if (!gs->pause) go_rotate(gs);
-      break;
-    case Terminate:
-      end_game(gs);
-      break;
-  }
-  if (timer(gs, gs->speed) && !gs->pause) gs->status = Shifting;
+ if (action == Left && !gs->pause)
+   go_left(gs);
+ else if (action == Right && !gs->pause)
+   go_right(gs);
+ else if (action == Down && !gs->pause)
+   go_down(gs);
+ else if ((action == Action || action == Up) && !gs->pause)
+   go_rotate(gs);
+ else if (action == Pause)
+   gs->pause = !gs->pause;
+ else if (action == Terminate)
+   end_game(gs);
+
+ if (timer(gs, gs->speed) && !gs->pause) gs->status = Shifting;
 }
 
 void update_field(GameState_t *gs, int **field) {
@@ -282,7 +275,7 @@ void Initialization() {
   srand(get_time());
 
   int size;
-  gs->next_figure = generate_figure(&size);
+  gs->next_figure = figure_gen(&size);
   gs->next_figure_size = size;
 
   gs->figure = create_matrix(size, size);

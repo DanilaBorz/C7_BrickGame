@@ -1,6 +1,9 @@
 #include "tetris.h"
-
+#include "backend.h"
+#include "../../gui/cli/frontend.h"
 int main() {
+  init_ncurses();
+  init_colors();
   Initialization();
   game_loop();
   endwin();
@@ -15,7 +18,7 @@ void game_loop() {
     GameState_t *gs = get_game_state();
     GameInfo_t gi = updateCurrentState();
     int ch = getch();
-    render(gs->status, gi);
+    render(gi);
     free_game_info(&gi);
     if (gs->status == GameOver) {
       while (ch != 'r' && ch != 'R' && ch != 'q' && ch != 'Q') ch = getch();

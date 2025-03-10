@@ -7,7 +7,6 @@
 #define Y_START 0
 
 #include <math.h>
-#include <ncurses.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <sys/time.h>
