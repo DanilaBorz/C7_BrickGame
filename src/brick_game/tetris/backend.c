@@ -127,6 +127,39 @@ void figure_spawn(GameState_t *gs) {
   gs->status = Moving;
 }
 
+bool check_collision(GameState_t *gs) {
+  bool flag = false;
+
+  for (int i = 0; i < gs->figure_size && !flag; i++) {
+    for (int j = 0; j < gs->figure_size && !flag; j++) {
+      int x = gs->x + j;
+      int y = gs->y + i + 1;
+
+      if (gs->figure[i][j] == 1 &&
+          (y > FIELD_Y - 1 || (y > -1 && gs->field[y][x] == 1)))
+        flag = true;
+    }
+  }
+
+  return flag;
+}
+
+void collision(GameState_t *gs) {
+  bool flag = top_line_check(gs);
+  for (int i = 0; i < gs->figure_size && !flag; i++) {
+    for (int j = 0; j < gs->figure_size; j++) {
+      if (gs->figure[i][j] == 1) gs->field[gs->y+i][gs->x+j] = 1;
+      }
+  }
+  if (flag) {
+    gs->status = GameOver;
+  }
+  else {
+    lines_proccesing(gs);
+    gs->status = Spawn;
+  }
+}
+
 void go_left(GameState_t *gs) {
   bool flag = true;
   for (int i = 0; i < gs->figure_size; i++) {
@@ -140,6 +173,7 @@ void go_left(GameState_t *gs) {
   if (flag) 
     gs->x--;
   }
+   gs->status = check_collision(gs) ? Attaching : Moving;
 }
 
 void go_right(GameState_t *gs) {
@@ -155,6 +189,7 @@ void go_right(GameState_t *gs) {
   if (flag) 
     gs->x++;
   }
+  gs->status = check_collision(gs) ? Attaching : Moving;
 }
 
 void go_down(GameState_t *gs) {
@@ -171,6 +206,8 @@ void go_down(GameState_t *gs) {
     gs->y++;
   }
 }
+
+
 
 void figure_move(GameState_t *gs, UserAction_t action) {
   switch (action) {
