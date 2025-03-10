@@ -7,9 +7,11 @@
 #define Y_START 0
 
 #include <math.h>
+#include <ncurses.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <sys/time.h>
+
 #include "tetris.h"
 
 typedef enum {
@@ -18,6 +20,7 @@ typedef enum {
   Terminate,
   Left,
   Right,
+  Up,
   Down,
   Action
 } UserAction_t;
@@ -51,16 +54,28 @@ bool timer(GameState_t *gs, int delay);
 int **create_matrix(int Y, int X);
 void copy_matrix(int Y, int X, int **src_matrix, int **dest_matrix);
 void free_matrix(int Y, int **matrix);
+void free_game_info(GameInfo_t *gi);
 int **figure_gen(int *size);
 void choose_figure(int figure_random, int **figure, int size);
 void figure_spawn(GameState_t *gs);
+bool check_collision(GameState_t *gs);
+void collision(GameState_t *gs);
 void go_left(GameState_t *gs);
 void go_right(GameState_t *gs);
 void go_down(GameState_t *gs);
+void go_rotate(GameState_t *gs);
 void figure_move(GameState_t *gs, UserAction_t action);
+void update_field(GameState_t *gs, int **field);
+void Initialization();
+void end_game(GameState_t *gs);
+UserAction_t get_key(int ch);
+void userInput(UserAction_t action);
 bool top_line_check(GameState_t *gs);
 void line_shift(GameState_t *gs, int i);
 void top_line_zeros(GameState_t *gs);
 void lines_proccesing(GameState_t *gs);
+GameInfo_t updateCurrentState();
+UserAction_t get_key(int ch);
+GameState_t *get_game_state();
 
 #endif

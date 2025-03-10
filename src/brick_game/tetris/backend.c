@@ -82,13 +82,13 @@ int **figure_gen(int *size) {
 
 void choose_figure(int figure_random, int **figure, int size) {
   int templates[7][4][2] = {
-    {{0, 0}, {0, 1}, {0, 2}, {0, 3}}, // I
-    {{0, 0}, {1, 0}, {1, 1}, {1, 2}}, // L
-    {{0, 2}, {1, 0}, {1, 1}, {1, 2}}, // Г
-    {{0, 0}, {0, 1}, {1, 0}, {1, 1}}, // O
-    {{0, 1}, {0, 2}, {1, 0}, {1, 1}}, // Z
-    {{0, 1}, {1, 0}, {1, 1}, {1, 2}}, // T
-    {{0, 0}, {0, 1}, {1, 1}, {1, 2}}  // S
+      {{0, 0}, {0, 1}, {0, 2}, {0, 3}},  // I
+      {{0, 0}, {1, 0}, {1, 1}, {1, 2}},  // L
+      {{0, 2}, {1, 0}, {1, 1}, {1, 2}},  // Г
+      {{0, 0}, {0, 1}, {1, 0}, {1, 1}},  // O
+      {{0, 1}, {0, 2}, {1, 0}, {1, 1}},  // Z
+      {{0, 1}, {1, 0}, {1, 1}, {1, 2}},  // T
+      {{0, 0}, {0, 1}, {1, 1}, {1, 2}}   // S
   };
 
   for (int i = 0; i < size; i++) {
@@ -117,8 +117,7 @@ void figure_spawn(GameState_t *gs) {
 
   if (gs->figure_size == 2) {
     gs->x = 4;
-  }
-  else 
+  } else
     gs->x = 3;
 
   gs->y = 0;
@@ -148,13 +147,12 @@ void collision(GameState_t *gs) {
   bool flag = top_line_check(gs);
   for (int i = 0; i < gs->figure_size && !flag; i++) {
     for (int j = 0; j < gs->figure_size; j++) {
-      if (gs->figure[i][j] == 1) gs->field[gs->y+i][gs->x+j] = 1;
-      }
+      if (gs->figure[i][j] == 1) gs->field[gs->y + i][gs->x + j] = 1;
+    }
   }
   if (flag) {
     gs->status = GameOver;
-  }
-  else {
+  } else {
     lines_proccesing(gs);
     gs->status = Spawn;
   }
@@ -166,14 +164,14 @@ void go_left(GameState_t *gs) {
     for (int j = 0; j < gs->figure_size; j++) {
       int x = gs->x + j - 1;
       int y = gs->y + i;
-      if (gs->figure[i][j] == 1 && ( x < 0 || x >= FIELD_X || gs->field[y][x] == 1)) {
+      if (gs->figure[i][j] == 1 &&
+          (x < 0 || x >= FIELD_X || gs->field[y][x] == 1)) {
         flag = false;
       }
     }
-  if (flag) 
-    gs->x--;
+    if (flag) gs->x--;
   }
-   gs->status = check_collision(gs) ? Attaching : Moving;
+  gs->status = check_collision(gs) ? Attaching : Moving;
 }
 
 void go_right(GameState_t *gs) {
@@ -182,12 +180,12 @@ void go_right(GameState_t *gs) {
     for (int j = 0; j < gs->figure_size; j++) {
       int x = gs->x + j + 1;
       int y = gs->y + i;
-      if (gs->figure[i][j] == 1 && ( x < 0 || x >= FIELD_X || gs->field[y][x] == 1)) {
+      if (gs->figure[i][j] == 1 &&
+          (x < 0 || x >= FIELD_X || gs->field[y][x] == 1)) {
         flag = false;
       }
     }
-  if (flag) 
-    gs->x++;
+    if (flag) gs->x++;
   }
   gs->status = check_collision(gs) ? Attaching : Moving;
 }
@@ -198,37 +196,169 @@ void go_down(GameState_t *gs) {
     for (int j = 0; j < gs->figure_size; j++) {
       int x = gs->x + j;
       int y = gs->y + i + 1;
-      if (gs->figure[i][j] == 1 && ( y < 0 || y >= FIELD_Y || gs->field[y][x] == 1)) {
+      if (gs->figure[i][j] == 1 &&
+          (y < 0 || y >= FIELD_Y || gs->field[y][x] == 1)) {
         flag = false;
       }
     }
-  if (flag) 
-    gs->y++;
+    if (flag) gs->y++;
   }
 }
 
-
+void go_rotate(GameState_t *gs) {
+  bool flag = true;
+  int **temp_figure = create_matrix(gs->figure_size, gs->figure_size);
+  for (int i = 0; i < gs->figure_size; i++) {
+    for (int j = 0; i < gs->figure_size; j++) {
+      temp_figure[gs->figure_size - j - 1][i] = gs->figure[i][j];
+    }
+  }
+  for (int i = 0; i < gs->figure_size; i++) {
+    for (int j = 0; i < gs->figure_size; j++) {
+      int x = gs->x + j;
+      int y = gs->y + j;
+      if (temp_figure[i][j] == 1 && (y >= FIELD_Y || y < 0 || x >= FIELD_X ||
+                                     x < 0 || gs->field[y][x] == 1))
+        flag = false;
+    }
+  }
+  if (flag) {
+    free_matrix(gs->figure_size, gs->figure);
+    gs->figure = temp_figure;
+  } else {
+    free_matrix(gs->figure_size, temp_figure);
+  }
+}
 
 void figure_move(GameState_t *gs, UserAction_t action) {
   switch (action) {
     case Left:
-       if (!gs->pause) go_left(gs);
+      if (!gs->pause) go_left(gs);
       break;
     case Right:
-      if(!gs->pause) go_right(gs);
+      if (!gs->pause) go_right(gs);
       break;
     case Down:
-      if(!gs->pause) go_down(gs);
+      if (!gs->pause) go_down(gs);
       break;
     case Pause:
       gs->pause = !gs->pause;
       break;
     case Action:
-      //VRASCHAT'
+      if (!gs->pause) go_rotate(gs);
       break;
     case Terminate:
-      //KONEC IGRI ???
+      end_game(gs);
       break;
+  }
+  if (timer(gs, gs->speed) && !gs->pause) gs->status = Shifting;
+}
+
+void update_field(GameState_t *gs, int **field) {
+  for (int i = 0; i < gs->figure_size; i++) {
+    for (int j = 0; j < gs->figure_size; j++) {
+      int x = gs->x + j;
+      int y = gs->y + i;
+
+      if (gs->figure[i][j] == 1 && y > -1 && y < FIELD_Y && x > -1 &&
+          x < FIELD_X)
+        field[y][x] = 1;
+    }
+  }
+}
+
+void Initialization() {
+  GameState_t *gs = get_game_state();
+  gs->x = X_START;
+  gs->y = Y_START;
+  gs->status = Initial;
+  gs->speed = 1000;
+  gs->pause = false;
+  gs->is_playing = true;
+  gs->time = get_time();
+
+  gs->field = create_matrix(FIELD_Y, FIELD_X);
+
+  srand(get_time());
+
+  int size;
+  gs->next_figure = generate_figure(&size);
+  gs->next_figure_size = size;
+
+  gs->figure = create_matrix(size, size);
+  gs->figure_size = size;
+  copy_matrix(size, size, gs->next_figure, gs->figure);
+}
+
+GameInfo_t updateCurrentState() {
+  GameState_t *gs = get_game_state();
+  GameInfo_t gi;
+  gi.speed = gs->speed;
+
+  gi.field = create_matrix(FIELD_Y, FIELD_X);
+  copy_matrix(FIELD_Y, FIELD_X, gs->field, gi.field);
+
+  if (gi.field != NULL) update_field(gs, gi.field);
+
+  int size = gs->next_figure_size;
+  gi.next = create_matrix(size, size);
+  copy_matrix(size, size, gs->next_figure, gi.next);
+  gi.next_size = size;
+  gi.pause = gs->pause;
+
+  return gi;
+}
+
+void end_game(GameState_t *gs) {
+  if (gs->status != GameOver) gs->is_playing = false;
+  free_matrix(FIELD_Y, gs->field);
+  free_matrix(gs->figure_size, gs->figure);
+  free_matrix(gs->next_figure_size, gs->next_figure);
+}
+
+UserAction_t get_key(int ch) {
+  UserAction_t action = {-1};
+
+  if (ch == 'r' || ch == 'R') {
+    action = Start;
+  } else if (ch == 'p' || ch == 'P')
+    action = Pause;
+  else if (ch == 'q' || ch == 'Q')
+    action = Terminate;
+  else if (ch == KEY_LEFT)
+    action = Left;
+  else if (ch == KEY_RIGHT)
+    action = Right;
+  else if (ch == KEY_DOWN)
+    action = Down;
+  else if (ch == 'w' || ch == 'W')
+    action = Action;
+
+  return action;
+}
+
+void userInput(UserAction_t action) {
+  GameState_t *gs = get_game_state();
+  if (gs->status == Initial) {
+    if (action == Terminate)
+      end_game(gs);
+    else if (action == Start)
+      gs->status = Spawn;
+
+  } else if (gs->status == Spawn) {
+    if (action == Terminate)
+      end_game(gs);
+    else
+      figure_spawn(gs);
+
+  } else if (gs->status == Moving) {
+    figure_move(gs, action);
+  } else if (gs->status == Shifting) {
+    go_down(gs);
+  } else if (gs->status == Attaching) {
+    collision(gs);
+  } else if (gs->status == GameOver) {
+    end_game(gs);
   }
 }
 
@@ -257,7 +387,6 @@ void top_line_zeros(GameState_t *gs) {
 }
 
 void lines_proccesing(GameState_t *gs) {
-
   for (int i = FIELD_Y - 1; i >= 0; i--) {
     bool flag = true;
 
@@ -273,4 +402,9 @@ void lines_proccesing(GameState_t *gs) {
       i++;
     }
   }
+}
+
+GameState_t *get_game_state() {
+  static GameState_t gs;
+  return &gs;
 }
