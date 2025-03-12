@@ -1,4 +1,5 @@
 #include "backend.h"
+
 #include "../../gui/cli/frontend.h"
 long long get_time() {
   struct timeval t;
@@ -135,7 +136,7 @@ bool check_collision(GameState_t *gs) {
       int y = gs->y + i + 1;
 
       if (gs->figure[i][j] == 1 &&
-          (y > FIELD_Y - 1 || (y > -1 && gs->field[y][x] == 1)))
+          (y > FIELD_Y - 1 || (y >= 0 && gs->field[y][x] == 1)))
         flag = true;
     }
   }
@@ -169,8 +170,8 @@ void go_left(GameState_t *gs) {
         flag = false;
       }
     }
-    if (flag) gs->x--;
   }
+  if (flag) gs->x--;
   gs->status = check_collision(gs) ? Attaching : Moving;
 }
 
@@ -185,8 +186,8 @@ void go_right(GameState_t *gs) {
         flag = false;
       }
     }
-    if (flag) gs->x++;
   }
+  if (flag) gs->x++;
   gs->status = check_collision(gs) ? Attaching : Moving;
 }
 
@@ -201,22 +202,23 @@ void go_down(GameState_t *gs) {
         flag = false;
       }
     }
-    if (flag) gs->y++;
   }
+  if (flag) gs->y++;
+  gs->status = check_collision(gs) ? Attaching : Moving;
 }
 
 void go_rotate(GameState_t *gs) {
   bool flag = true;
   int **temp_figure = create_matrix(gs->figure_size, gs->figure_size);
   for (int i = 0; i < gs->figure_size; i++) {
-    for (int j = 0; i < gs->figure_size; j++) {
+    for (int j = 0; j < gs->figure_size; j++) {
       temp_figure[gs->figure_size - j - 1][i] = gs->figure[i][j];
     }
   }
   for (int i = 0; i < gs->figure_size; i++) {
-    for (int j = 0; i < gs->figure_size; j++) {
+    for (int j = 0; j < gs->figure_size; j++) {
       int x = gs->x + j;
-      int y = gs->y + j;
+      int y = gs->y + i;
       if (temp_figure[i][j] == 1 && (y >= FIELD_Y || y < 0 || x >= FIELD_X ||
                                      x < 0 || gs->field[y][x] == 1))
         flag = false;
@@ -231,20 +233,20 @@ void go_rotate(GameState_t *gs) {
 }
 
 void figure_move(GameState_t *gs, UserAction_t action) {
- if (action == Left && !gs->pause)
-   go_left(gs);
- else if (action == Right && !gs->pause)
-   go_right(gs);
- else if (action == Down && !gs->pause)
-   go_down(gs);
- else if ((action == Action || action == Up) && !gs->pause)
-   go_rotate(gs);
- else if (action == Pause)
-   gs->pause = !gs->pause;
- else if (action == Terminate)
-   end_game(gs);
+  if (action == Left && !gs->pause)
+    go_left(gs);
+  else if (action == Right && !gs->pause)
+    go_right(gs);
+  else if (action == Down && !gs->pause)
+    go_down(gs);
+  else if ((action == Action || action == Up) && !gs->pause)
+    go_rotate(gs);
+  else if (action == Pause)
+    gs->pause = !gs->pause;
+  else if (action == Terminate)
+    end_game(gs);
 
- if (timer(gs, gs->speed) && !gs->pause) gs->status = Shifting;
+  if (timer(gs, gs->speed) && !gs->pause) gs->status = Shifting;
 }
 
 void update_field(GameState_t *gs, int **field) {
@@ -253,7 +255,7 @@ void update_field(GameState_t *gs, int **field) {
       int x = gs->x + j;
       int y = gs->y + i;
 
-      if (gs->figure[i][j] == 1 && y > -1 && y < FIELD_Y && x > -1 &&
+      if (gs->figure[i][j] == 1 && y >= 0 && y < FIELD_Y && x >= 0 &&
           x < FIELD_X)
         field[y][x] = 1;
     }
