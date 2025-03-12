@@ -112,8 +112,8 @@ bool check_spawn_collision(GameState_t *gs) {
     for (int j = 0; j < gs->figure_size; j++) {
       int x = gs->x + j;
       int y = gs->y + i;
-      if (gs->figure[i][j] == 1 && 
-          (y < 0 || y >= FIELD_Y || x < 0 || x >= FIELD_X || gs->field[y][x] == 1)) {
+      if (gs->figure[i][j] == 1 && (y < 0 || y >= FIELD_Y || x < 0 ||
+                                    x >= FIELD_X || gs->field[y][x] == 1)) {
         return true;
       }
     }
@@ -137,13 +137,12 @@ void figure_spawn(GameState_t *gs) {
 
   gs->y = 0;
 
-  if(check_spawn_collision(gs)) {
+  if (check_spawn_collision(gs)) {
     gs->status = GameOver;
     gs->is_playing = false;
-  }
-  else {
-  gs->time = get_time();
-  gs->status = Moving;
+  } else {
+    gs->time = get_time();
+    gs->status = Moving;
   }
 }
 
@@ -173,7 +172,7 @@ void collision(GameState_t *gs) {
   }
   lines_proccesing(gs);
   gs->status = Spawn;
-  }
+}
 
 void go_left(GameState_t *gs) {
   bool flag = true;
@@ -282,6 +281,8 @@ void Initialization() {
   GameState_t *gs = get_game_state();
   gs->x = X_START;
   gs->y = Y_START;
+  gs->score = 0;
+  gs->level = 1;
   gs->status = Initial;
   gs->speed = 500;
   gs->pause = false;
@@ -299,12 +300,20 @@ void Initialization() {
   gs->figure = create_matrix(size, size);
   gs->figure_size = size;
   copy_matrix(size, size, gs->next_figure, gs->figure);
+  // FILE *file = fopen("high_score.txt", "r");
+  // if (file) {
+  //   fscanf(file, "%d", &gs->high_score);
+  //   fclose(file);
+  // }
 }
 
 GameInfo_t updateCurrentState() {
   GameState_t *gs = get_game_state();
   GameInfo_t gi;
   gi.speed = gs->speed;
+  gi.score = gs->score;
+  gi.high_score = gs->high_score;
+  gi.level = gs->level;
 
   gi.field = create_matrix(FIELD_Y, FIELD_X);
   copy_matrix(FIELD_Y, FIELD_X, gs->field, gi.field);
@@ -319,6 +328,31 @@ GameInfo_t updateCurrentState() {
 
   return gi;
 }
+
+// void scoring_and_level(GameState_t *gs, int lines) {
+//   int score_up = 600;
+//   if (lines == 1) {
+//     gs->score += 100;
+//   } else if (lines == 2) {
+//     gs->score += 300;
+//   } else if (lines == 3) {
+//     gs->score += 700;
+//   } else if (lines == 4) {
+//     gs->score += 1500;
+//   }
+//   if (gs->score >= score_up && gs->level < 10) {
+//     gs->speed = 500*pow(0.8, gs->level);
+//     gs->level = gs->score / score_up + 1;
+//   }
+//   if (gs->score > gs->high_score) {
+//     gs->high_score = gs->score;
+//     FILE *file = fopen("high_score.txt", "w");
+//     if (file) {
+//       fscanf(file, "%d", &gs->high_score);
+//       fclose(file);
+//     }
+//   }
+// }
 
 void end_game(GameState_t *gs) {
   if (gs->status != GameOver) gs->is_playing = false;
@@ -401,6 +435,7 @@ void top_line_zeros(GameState_t *gs) {
 }
 
 void lines_proccesing(GameState_t *gs) {
+  int lines = 0;
   for (int i = FIELD_Y - 1; i >= 0; i--) {
     bool flag = true;
 
@@ -414,6 +449,7 @@ void lines_proccesing(GameState_t *gs) {
       line_shift(gs, i);
       top_line_zeros(gs);
       i++;
+      lines++;
     }
   }
 }

@@ -10,6 +10,7 @@ typedef struct {
   int **field;
   int **next;
   int next_size;
+  int score;
   int high_score;
   int level;
   int speed;

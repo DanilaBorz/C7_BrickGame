@@ -79,5 +79,5 @@ GameInfo_t updateCurrentState();
 UserAction_t get_key(int ch);
 GameState_t *get_game_state();
 bool check_spawn_collision(GameState_t *gs);
-
+void scoring_and_level(GameState_t *gs, int lines);
 #endif
