@@ -18,18 +18,12 @@ void game_loop() {
     GameState_t *gs = get_game_state();
     GameInfo_t gi = updateCurrentState();
     int ch = getch();
+    userInput(get_key(ch));
     render(gi);
     free_game_info(&gi);
+
     if (gs->status == GameOver) {
-      while (ch != 'r' && ch != 'R' && ch != 'q' && ch != 'Q') ch = getch();
-      if (ch == 'r' || ch == 'R') {
-        Initialization();
-      } else {
-        flag = false;
-      }
+      flag = false;
     }
-    timeout(10);
-    userInput(get_key(ch));
-    flag = gs->is_playing;
   }
 }

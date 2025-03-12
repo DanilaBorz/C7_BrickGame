@@ -107,6 +107,20 @@ void choose_figure(int figure_random, int **figure, int size) {
   }
 }
 
+bool check_spawn_collision(GameState_t *gs) {
+  for (int i = 0; i < gs->figure_size; i++) {
+    for (int j = 0; j < gs->figure_size; j++) {
+      int x = gs->x + j;
+      int y = gs->y + i;
+      if (gs->figure[i][j] == 1 && 
+          (y < 0 || y >= FIELD_Y || x < 0 || x >= FIELD_X || gs->field[y][x] == 1)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 void figure_spawn(GameState_t *gs) {
   free_matrix(gs->figure_size, gs->figure);
   gs->figure = gs->next_figure;
@@ -123,8 +137,14 @@ void figure_spawn(GameState_t *gs) {
 
   gs->y = 0;
 
+  if(check_spawn_collision(gs)) {
+    gs->status = GameOver;
+    gs->is_playing = false;
+  }
+  else {
   gs->time = get_time();
   gs->status = Moving;
+  }
 }
 
 bool check_collision(GameState_t *gs) {
@@ -151,13 +171,9 @@ void collision(GameState_t *gs) {
       if (gs->figure[i][j] == 1) gs->field[gs->y + i][gs->x + j] = 1;
     }
   }
-  if (flag) {
-    gs->status = GameOver;
-  } else {
-    lines_proccesing(gs);
-    gs->status = Spawn;
+  lines_proccesing(gs);
+  gs->status = Spawn;
   }
-}
 
 void go_left(GameState_t *gs) {
   bool flag = true;
@@ -267,7 +283,7 @@ void Initialization() {
   gs->x = X_START;
   gs->y = Y_START;
   gs->status = Initial;
-  gs->speed = 1000;
+  gs->speed = 500;
   gs->pause = false;
   gs->is_playing = true;
   gs->time = get_time();
@@ -309,6 +325,9 @@ void end_game(GameState_t *gs) {
   free_matrix(FIELD_Y, gs->field);
   free_matrix(gs->figure_size, gs->figure);
   free_matrix(gs->next_figure_size, gs->next_figure);
+  gs->field = NULL;
+  gs->figure = NULL;
+  gs->next_figure = NULL;
 }
 
 UserAction_t get_key(int ch) {

@@ -1,7 +1,6 @@
 #ifndef BACKEND_H
 #define BACKEND_H
 
-#define DELAY 1000
 #define FIGURES 7
 #define X_START 4
 #define Y_START 0
@@ -46,6 +45,9 @@ typedef struct {
   bool pause;
   bool is_playing;
   long long time;
+  int score;
+  int high_score;
+  int level;
 } GameState_t;
 
 long long get_time();
@@ -76,5 +78,6 @@ void lines_proccesing(GameState_t *gs);
 GameInfo_t updateCurrentState();
 UserAction_t get_key(int ch);
 GameState_t *get_game_state();
+bool check_spawn_collision(GameState_t *gs);
 
 #endif
