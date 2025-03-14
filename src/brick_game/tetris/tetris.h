@@ -17,6 +17,9 @@ typedef struct {
   int pause;
 } GameInfo_t;
 
+#include "../../gui/cli/frontend.h"
+#include "backend.h"
+
 void game_loop();
 
 #endif

@@ -1,6 +1,5 @@
 #include "backend.h"
 
-#include "../../gui/cli/frontend.h"
 long long get_time() {
   struct timeval t;
   gettimeofday(&t, NULL);
@@ -122,28 +121,28 @@ bool check_spawn_collision(GameState_t *gs) {
 }
 
 void figure_spawn(GameState_t *gs) {
-  free_matrix(gs->figure_size, gs->figure);
-  gs->figure = gs->next_figure;
-  gs->figure_size = gs->next_figure_size;
+    free_matrix(gs->figure_size, gs->figure);
+    gs->figure = gs->next_figure;
+    gs->figure_size = gs->next_figure_size;
 
-  int size;
-  gs->next_figure = figure_gen(&size);
-  gs->next_figure_size = size;
+    int size;
+    gs->next_figure = figure_gen(&size);
+    gs->next_figure_size = size;
 
-  if (gs->figure_size == 2) {
-    gs->x = 4;
-  } else
-    gs->x = 3;
+    if (gs->figure_size == 2) {
+      gs->x = 4;
+    } else
+      gs->x = 3;
 
-  gs->y = 0;
+    gs->y = 0;
 
-  if (check_spawn_collision(gs)) {
-    gs->status = GameOver;
-    gs->is_playing = false;
-  } else {
-    gs->time = get_time();
-    gs->status = Moving;
-  }
+    if (check_spawn_collision(gs)) {
+      gs->status = GameOver;
+      gs->is_playing = false;
+    } else {
+      gs->time = get_time();
+      gs->status = Moving;
+    }
 }
 
 bool check_collision(GameState_t *gs) {
@@ -207,19 +206,12 @@ void go_right(GameState_t *gs) {
 }
 
 void go_down(GameState_t *gs) {
-  bool flag = true;
-  for (int i = 0; i < gs->figure_size; i++) {
-    for (int j = 0; j < gs->figure_size; j++) {
-      int x = gs->x + j;
-      int y = gs->y + i + 1;
-      if (gs->figure[i][j] == 1 &&
-          (y < 0 || y >= FIELD_Y || gs->field[y][x] == 1)) {
-        flag = false;
-      }
-    }
+  if (!check_collision(gs)) {
+    gs->y++;
+    gs->status = Moving;
+  } else {
+    gs->status = Attaching;
   }
-  if (flag) gs->y++;
-  gs->status = check_collision(gs) ? Attaching : Moving;
 }
 
 void go_rotate(GameState_t *gs) {
@@ -261,7 +253,8 @@ void figure_move(GameState_t *gs, UserAction_t action) {
   else if (action == Terminate)
     end_game(gs);
 
-  if (timer(gs, gs->speed) && !gs->pause) gs->status = Shifting;
+  if (timer(gs, 1100 - (gs->level * (100))) && !gs->pause)
+    gs->status = Shifting;
 }
 
 void update_field(GameState_t *gs, int **field) {
@@ -284,7 +277,7 @@ void Initialization() {
   gs->score = 0;
   gs->level = 1;
   gs->status = Initial;
-  gs->speed = 500;
+  gs->speed = 1;
   gs->pause = false;
   gs->is_playing = true;
   gs->time = get_time();
@@ -300,11 +293,11 @@ void Initialization() {
   gs->figure = create_matrix(size, size);
   gs->figure_size = size;
   copy_matrix(size, size, gs->next_figure, gs->figure);
-  // FILE *file = fopen("high_score.txt", "r");
-  // if (file) {
-  //   fscanf(file, "%d", &gs->high_score);
-  //   fclose(file);
-  // }
+  FILE *file = fopen("high_score.txt", "r");
+  if (file) {
+    fscanf(file, "%d", &gs->high_score);
+    fclose(file);
+  }
 }
 
 GameInfo_t updateCurrentState() {
@@ -329,30 +322,30 @@ GameInfo_t updateCurrentState() {
   return gi;
 }
 
-// void scoring_and_level(GameState_t *gs, int lines) {
-//   int score_up = 600;
-//   if (lines == 1) {
-//     gs->score += 100;
-//   } else if (lines == 2) {
-//     gs->score += 300;
-//   } else if (lines == 3) {
-//     gs->score += 700;
-//   } else if (lines == 4) {
-//     gs->score += 1500;
-//   }
-//   if (gs->score >= score_up && gs->level < 10) {
-//     gs->speed = 500*pow(0.8, gs->level);
-//     gs->level = gs->score / score_up + 1;
-//   }
-//   if (gs->score > gs->high_score) {
-//     gs->high_score = gs->score;
-//     FILE *file = fopen("high_score.txt", "w");
-//     if (file) {
-//       fscanf(file, "%d", &gs->high_score);
-//       fclose(file);
-//     }
-//   }
-// }
+void scoring_and_level(GameState_t *gs, int lines) {
+  int score_up = 600;
+  if (lines == 1) {
+    gs->score += 100;
+  } else if (lines == 2) {
+    gs->score += 300;
+  } else if (lines == 3) {
+    gs->score += 700;
+  } else if (lines == 4) {
+    gs->score += 1500;
+  }
+  if (gs->score >= score_up && gs->level < 10) {
+    gs->level = gs->score / score_up + 1;
+    gs->speed = gs->level;
+  }
+  if (gs->score > gs->high_score) {
+    gs->high_score = gs->score;
+    FILE *file = fopen("high_score.txt", "w");
+    if (file) {
+      fprintf(file, "%d", gs->high_score);
+      fclose(file);
+    }
+  }
+}
 
 void end_game(GameState_t *gs) {
   if (gs->status != GameOver) gs->is_playing = false;
@@ -385,7 +378,7 @@ UserAction_t get_key(int ch) {
   return action;
 }
 
-void userInput(UserAction_t action) {
+void userInput(UserAction_t action, bool __attribute__((unused)) hold) {
   GameState_t *gs = get_game_state();
   if (gs->status == Initial) {
     if (action == Terminate)
@@ -452,6 +445,7 @@ void lines_proccesing(GameState_t *gs) {
       lines++;
     }
   }
+  scoring_and_level(gs, lines);
 }
 
 GameState_t *get_game_state() {

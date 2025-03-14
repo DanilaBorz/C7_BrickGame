@@ -70,7 +70,7 @@ void update_field(GameState_t *gs, int **field);
 void Initialization();
 void end_game(GameState_t *gs);
 UserAction_t get_key(int ch);
-void userInput(UserAction_t action);
+void userInput(UserAction_t action, bool __attribute__((unused)) hold);
 bool top_line_check(GameState_t *gs);
 void line_shift(GameState_t *gs, int i);
 void top_line_zeros(GameState_t *gs);
