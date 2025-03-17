@@ -8,8 +8,9 @@
 #define CONTROLS_X 24
 
 #include <ncurses.h>
-#include "../../brick_game/tetris/tetris.h"
+
 #include "../../brick_game/tetris/backend.h"
+#include "../../brick_game/tetris/tetris.h"
 
 void init_ncurses();
 void init_colors();

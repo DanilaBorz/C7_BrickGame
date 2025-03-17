@@ -121,28 +121,28 @@ bool check_spawn_collision(GameState_t *gs) {
 }
 
 void figure_spawn(GameState_t *gs) {
-    free_matrix(gs->figure_size, gs->figure);
-    gs->figure = gs->next_figure;
-    gs->figure_size = gs->next_figure_size;
+  free_matrix(gs->figure_size, gs->figure);
+  gs->figure = gs->next_figure;
+  gs->figure_size = gs->next_figure_size;
 
-    int size;
-    gs->next_figure = figure_gen(&size);
-    gs->next_figure_size = size;
+  int size;
+  gs->next_figure = figure_gen(&size);
+  gs->next_figure_size = size;
 
-    if (gs->figure_size == 2) {
-      gs->x = 4;
-    } else
-      gs->x = 3;
+  if (gs->figure_size == 2) {
+    gs->x = 4;
+  } else
+    gs->x = 3;
 
-    gs->y = 0;
+  gs->y = 0;
 
-    if (check_spawn_collision(gs)) {
-      gs->status = GameOver;
-      gs->is_playing = false;
-    } else {
-      gs->time = get_time();
-      gs->status = Moving;
-    }
+  if (check_spawn_collision(gs)) {
+    gs->status = GameOver;
+    gs->is_playing = false;
+  } else {
+    gs->time = get_time();
+    gs->status = Moving;
+  }
 }
 
 bool check_collision(GameState_t *gs) {
@@ -215,27 +215,50 @@ void go_down(GameState_t *gs) {
 }
 
 void go_rotate(GameState_t *gs) {
+  int size = gs->figure_size;
   bool flag = true;
-  int **temp_figure = create_matrix(gs->figure_size, gs->figure_size);
-  for (int i = 0; i < gs->figure_size; i++) {
-    for (int j = 0; j < gs->figure_size; j++) {
-      temp_figure[gs->figure_size - j - 1][i] = gs->figure[i][j];
+  int **temp_figure = create_matrix(size, size);
+
+  if (size == 4) {
+    bool is_horizontal = (gs->figure[1][0] == 1 || gs->figure[1][3] == 1 ||
+                          gs->figure[0][0] == 1 || gs->figure[0][3] == 1);
+    if (is_horizontal) {
+      for (int i = 0; i < size; i++) temp_figure[i][1] = 1;
+    } else {
+      for (int j = 0; j < size; j++) temp_figure[1][j] = 1;
     }
-  }
-  for (int i = 0; i < gs->figure_size; i++) {
-    for (int j = 0; j < gs->figure_size; j++) {
-      int x = gs->x + j;
-      int y = gs->y + i;
-      if (temp_figure[i][j] == 1 && (y >= FIELD_Y || y < 0 || x >= FIELD_X ||
-                                     x < 0 || gs->field[y][x] == 1))
-        flag = false;
+    for (int i = 0; i < size && flag; i++) {
+      for (int j = 0; j < size && flag; j++) {
+        int x = gs->x + j;
+        int y = gs->y + i;
+        if (temp_figure[i][j] == 1 && (x < 0 || x >= FIELD_X || y < 0 ||
+                                       y >= FIELD_Y || gs->field[y][x] == 1)) {
+          flag = false;
+        }
+      }
+    }
+  } else {
+    for (int i = 0; i < size; i++) {
+      for (int j = 0; j < size; j++) {
+        temp_figure[size - j - 1][i] = gs->figure[i][j];
+      }
+    }
+    for (int i = 0; i < size && flag; i++) {
+      for (int j = 0; j < size && flag; j++) {
+        int x = gs->x + j;
+        int y = gs->y + i;
+        if (temp_figure[i][j] == 1 && (x < 0 || x >= FIELD_X || y < 0 ||
+                                       y >= FIELD_Y || gs->field[y][x] == 1)) {
+          flag = false;
+        }
+      }
     }
   }
   if (flag) {
-    free_matrix(gs->figure_size, gs->figure);
+    free_matrix(size, gs->figure);
     gs->figure = temp_figure;
   } else {
-    free_matrix(gs->figure_size, temp_figure);
+    free_matrix(size, temp_figure);
   }
 }
 

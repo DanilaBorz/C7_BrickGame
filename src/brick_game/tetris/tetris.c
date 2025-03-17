@@ -19,10 +19,6 @@ void game_loop() {
     int ch = getch();
     render(gi);
     free_game_info(&gi);
-
-    if (gs->status == GameOver) {
-      flag = false;
-    }
     if (gs->status != GameOver) {
       userInput(get_key(ch), 0);
     }
