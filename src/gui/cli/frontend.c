@@ -72,3 +72,40 @@ WINDOW *print_game_field(GameInfo_t gi) {
 
   return game_window;
 }
+
+void game_loop() {
+  bool flag = true;
+
+  while (flag) {
+    GameState_t *gs = get_game_state();
+    GameInfo_t gi = updateCurrentState();
+    int ch = getch();
+    render(gi);
+    free_game_info(&gi);
+    if (gs->status != GameOver) {
+      userInput(get_key(ch), false);
+    }
+    flag = gs->is_playing;
+  }
+}
+
+UserAction_t get_key(int ch) {
+  UserAction_t action = {-1};
+
+  if (ch == 'r' || ch == 'R') {
+    action = Start;
+  } else if (ch == 'p' || ch == 'P')
+    action = Pause;
+  else if (ch == 'q' || ch == 'Q')
+    action = Terminate;
+  else if (ch == KEY_LEFT)
+    action = Left;
+  else if (ch == KEY_RIGHT)
+    action = Right;
+  else if (ch == KEY_DOWN)
+    action = Down;
+  else if (ch == 'w' || ch == 'W')
+    action = Action;
+
+  return action;
+}

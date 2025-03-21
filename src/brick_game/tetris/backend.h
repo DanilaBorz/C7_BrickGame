@@ -4,6 +4,8 @@
 #define FIGURES 7
 #define X_START 4
 #define Y_START 0
+#define FIELD_Y 20
+#define FIELD_X 10
 
 #include <math.h>
 #include <stdbool.h>
@@ -11,17 +13,6 @@
 #include <sys/time.h>
 
 #include "tetris.h"
-
-typedef enum {
-  Start,
-  Pause,
-  Terminate,
-  Left,
-  Right,
-  Up,
-  Down,
-  Action
-} UserAction_t;
 
 typedef enum {
   Initial,
@@ -65,19 +56,18 @@ void collision(GameState_t *gs);
 void go_left(GameState_t *gs);
 void go_right(GameState_t *gs);
 void go_down(GameState_t *gs);
+void go_down_by_key(GameState_t *gs);
 void go_rotate(GameState_t *gs);
 void figure_move(GameState_t *gs, UserAction_t action);
 void update_field(GameState_t *gs, int **field);
 void Initialization();
 void end_game(GameState_t *gs);
-UserAction_t get_key(int ch);
-void userInput(UserAction_t action, bool __attribute__((unused)) hold);
+void userInput(UserAction_t action, bool hold);
 bool top_line_check(GameState_t *gs);
 void line_shift(GameState_t *gs, int i);
 void top_line_zeros(GameState_t *gs);
 void lines_proccesing(GameState_t *gs);
 GameInfo_t updateCurrentState();
-UserAction_t get_key(int ch);
 GameState_t *get_game_state();
 bool check_spawn_collision(GameState_t *gs);
 void scoring_and_level(GameState_t *gs, int lines);

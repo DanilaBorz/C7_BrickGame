@@ -1,14 +1,14 @@
 SHELL = /bin/sh
 
 CFLAGS = -Wall -Wextra -Werror -std=c11
-LDFLAGS = -lcheck -lm -lncurses
+LDFLAGS = -lcheck -lm -lncurses -lsubunit
 SRC = brick_game/tetris/backend.c gui/cli/frontend.c brick_game/tetris/tetris.c
 GCOV_FLAGS = --coverage -fprofile-arcs -ftest-coverage
 
 OS_NAME = $(shell uname)
 
 ifeq (${OS_NAME}, Linux)
-	LDFLAGS_TEST = -lcheck  -lsubunit -lm
+	LDFLAGS_TEST = -lcheck  -lsubunit -lm -lncurses
 else ifeq (${OS_NAME}, Darwin)
 	LDFLAGS_TEST = -lcheck -lm
 else
@@ -68,7 +68,7 @@ format-fix:
 	@find . -type f -name "*.h" -exec clang-format -i {} \;
 
 valgrind: test
-	cd unit_test && valgrind --tool=memcheck --leak-check=yes ./unit_test
+	cd unit_test && valgrind --tool=memcheck --leak-check=full ./unit_test
 	
 cppcheck:
 	@cppcheck --enable=all --std=c11 --platform=unix64 --suppress=missingIncludeSystem brick_game/tetris/tetris.c unit_test/unit_test.c

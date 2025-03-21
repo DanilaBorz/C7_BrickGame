@@ -41,7 +41,6 @@ START_TEST(check_spawn_collision_no_collision) {
       gs->field[i][j] = 0;
     }
   }
-  gs->figure = figure_gen(&gs->figure_size);
   ck_assert_int_eq(check_spawn_collision(gs), false);
 
   end_game(gs);
@@ -58,7 +57,6 @@ START_TEST(check_collision_no_collision) {
       gs->field[i][j] = 0;
     }
   }
-  gs->figure = figure_gen(&gs->figure_size);
   gs->x = 3;
   gs->y = 0;
   ck_assert_int_eq(check_collision(gs), false);
@@ -72,7 +70,6 @@ START_TEST(collision_adds_figure_to_field) {
   Initialization();
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
-  gs->figure = figure_gen(&gs->figure_size);
   gs->x = 3;
   gs->y = 0;
   collision(gs);
@@ -195,7 +192,7 @@ START_TEST(moving_down) {
   userInput(get_key(ERR), 0);
   userInput(get_key(KEY_DOWN), 0);
   ck_assert_int_eq(gs->pause, false);
-  ck_assert_int_eq(gs->status, Moving);
+  ck_assert_int_eq(gs->status, Spawn);
 
   end_game(gs);
   free_game_info(&gi);
@@ -273,20 +270,21 @@ START_TEST(moving_terminate) {
 }
 END_TEST
 
-START_TEST(attaching_1) {
+START_TEST(go_down_moves_figure) {
   Initialization();
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
+  gs->x = 3;
+  gs->y = 0;
 
-  while (gs->status != Attaching) {
-    userInput(get_key(KEY_DOWN), 0);
-  }
-  userInput(get_key(ERR), 0);
+  int initial_y = gs->y;
 
-  ck_assert_int_eq(gs->status, Spawn);
+  go_down(gs);
+
+  ck_assert_int_eq(gs->y, initial_y + 1);
+
+  ck_assert_int_eq(gs->status, Moving);
 
   end_game(gs);
   free_game_info(&gi);
@@ -305,6 +303,7 @@ START_TEST(gameover_1) {
   ck_assert_int_eq(gs->is_playing, false);
   ck_assert_int_eq(gs->status, GameOver);
 
+  end_game(gs);
   free_game_info(&gi);
 }
 END_TEST
@@ -346,7 +345,6 @@ START_TEST(go_left_moves_figure) {
   Initialization();
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
-  gs->figure = figure_gen(&gs->figure_size);
   gs->x = 5;
   gs->y = 0;
   go_left(gs);
@@ -361,14 +359,13 @@ START_TEST(go_left_no_move_at_left_edge) {
   Initialization();
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
-  gs->figure = figure_gen(&gs->figure_size);
   gs->x = 0;
   gs->y = 0;
   go_left(gs);
   ck_assert_int_eq(gs->x, 0);
 
-  end_game(gs);
   free_game_info(&gi);
+  end_game(gs);
 }
 END_TEST
 
@@ -471,6 +468,7 @@ START_TEST(go_rotate_general_case) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
+  free_matrix(gs->figure_size, gs->figure);
   gs->figure_size = 3;
   gs->figure = create_matrix(3, 3);
 
@@ -498,6 +496,7 @@ START_TEST(go_rotate_i_piece_horizontal) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
+  free_matrix(gs->figure_size, gs->figure);
   gs->figure_size = 4;
   gs->figure = create_matrix(4, 4);
   gs->figure[1][0] = 1;
@@ -545,7 +544,8 @@ Suite *tetris_suite() {
   tcase_add_test(tc, moving_right);
   tcase_add_test(tc, moving_down);
   tcase_add_test(tc, moving_terminate);
-  tcase_add_test(tc, attaching_1);
+  tcase_add_test(tc, go_down_moves_figure);
+  tcase_add_test(tc, moving_terminate);
   tcase_add_test(tc, gameover_1);
   tcase_add_test(tc, rotate_figure);
   tcase_add_test(tc, pause_and_resume);

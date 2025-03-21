@@ -162,7 +162,7 @@ bool check_collision(GameState_t *gs) {
 
 void collision(GameState_t *gs) {
   bool flag = top_line_check(gs);
-  for (int i = 0; i < gs->figure_size && !flag; i++) {
+  for (int i = 0; !flag && i < gs->figure_size; i++) {
     for (int j = 0; j < gs->figure_size; j++) {
       if (gs->figure[i][j] == 1) gs->field[gs->y + i][gs->x + j] = 1;
     }
@@ -226,14 +226,21 @@ void go_down(GameState_t *gs) {
   }
 }
 
+void go_down_by_key(GameState_t *gs) {
+  while (!check_collision(gs)) {
+    gs->y++;
+  }
+  collision(gs);
+}
+
 void go_rotate(GameState_t *gs) {
   int size = gs->figure_size;
   bool flag = true;
   int **temp_figure = create_matrix(size, size);
 
   if (size == 4) {
-    bool is_horizontal = (gs->figure[1][0] == 1 || gs->figure[1][3] == 1 ||
-                          gs->figure[0][0] == 1 || gs->figure[0][3] == 1);
+    bool is_horizontal = ((gs->figure[1][0] == 1 && gs->figure[1][3] == 1) ||
+                          (gs->figure[0][0] == 1 && gs->figure[0][3] == 1));
     if (is_horizontal) {
       for (int i = 0; i < size; i++) temp_figure[i][1] = 1;
     } else {
@@ -280,7 +287,7 @@ void figure_move(GameState_t *gs, UserAction_t action) {
   else if (action == Right && !gs->pause)
     go_right(gs);
   else if (action == Down && !gs->pause)
-    go_down(gs);
+    go_down_by_key(gs);
   else if ((action == Action || action == Up) && !gs->pause)
     go_rotate(gs);
   else if (action == Pause)
@@ -316,13 +323,11 @@ void Initialization() {
   gs->time = get_time();
 
   gs->field = create_matrix(FIELD_Y, FIELD_X);
-
   srand(get_time());
 
   int size;
   gs->next_figure = figure_gen(&size);
   gs->next_figure_size = size;
-
   gs->figure = create_matrix(size, size);
   gs->figure_size = size;
   copy_matrix(size, size, gs->next_figure, gs->figure);
@@ -332,7 +337,6 @@ void Initialization() {
     fclose(file);
   }
 }
-
 GameInfo_t updateCurrentState() {
   GameState_t *gs = get_game_state();
   GameInfo_t gi;
@@ -381,7 +385,9 @@ void scoring_and_level(GameState_t *gs, int lines) {
 }
 
 void end_game(GameState_t *gs) {
-  if (gs->status != GameOver) gs->is_playing = false;
+  if (gs->status != GameOver) {
+    gs->is_playing = false;
+  }
   free_matrix(FIELD_Y, gs->field);
   free_matrix(gs->figure_size, gs->figure);
   free_matrix(gs->next_figure_size, gs->next_figure);
@@ -390,28 +396,8 @@ void end_game(GameState_t *gs) {
   gs->next_figure = NULL;
 }
 
-UserAction_t get_key(int ch) {
-  UserAction_t action = {-1};
-
-  if (ch == 'r' || ch == 'R') {
-    action = Start;
-  } else if (ch == 'p' || ch == 'P')
-    action = Pause;
-  else if (ch == 'q' || ch == 'Q')
-    action = Terminate;
-  else if (ch == KEY_LEFT)
-    action = Left;
-  else if (ch == KEY_RIGHT)
-    action = Right;
-  else if (ch == KEY_DOWN)
-    action = Down;
-  else if (ch == 'w' || ch == 'W')
-    action = Action;
-
-  return action;
-}
-
-void userInput(UserAction_t action, bool __attribute__((unused)) hold) {
+void userInput(UserAction_t action, bool hold) {
+  (void)hold;
   GameState_t *gs = get_game_state();
   if (gs->status == Initial) {
     if (action == Terminate)
@@ -463,15 +449,15 @@ void top_line_zeros(GameState_t *gs) {
 void lines_proccesing(GameState_t *gs) {
   int lines = 0;
   for (int i = FIELD_Y - 1; i >= 0; i--) {
-    bool flag = true;
+    bool full_line = true;
 
-    for (int j = 0; j < FIELD_X && flag; j++) {
+    for (int j = 0; j < FIELD_X && full_line; j++) {
       if (gs->field[i][j] == 0) {
-        flag = false;
+        full_line = false;
       }
     }
 
-    if (flag) {
+    if (full_line) {
       line_shift(gs, i);
       top_line_zeros(gs);
       i++;

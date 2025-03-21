@@ -9,6 +9,28 @@
 
 #include <ncurses.h>
 
+typedef enum {
+  Start,
+  Pause,
+  Terminate,
+  Left,
+  Right,
+  Up,
+  Down,
+  Action
+} UserAction_t;
+
+typedef struct {
+  int **field;
+  int **next;
+  int next_size;
+  int score;
+  int high_score;
+  int level;
+  int speed;
+  int pause;
+} GameInfo_t;
+
 #include "../../brick_game/tetris/backend.h"
 #include "../../brick_game/tetris/tetris.h"
 
@@ -16,5 +38,6 @@ void init_ncurses();
 void init_colors();
 void render(GameInfo_t gi);
 WINDOW *print_game_field(GameInfo_t gi);
-
+void game_loop();
+UserAction_t get_key();
 #endif
