@@ -1,5 +1,95 @@
 #include "unit_test.h"
 
+START_TEST(terminate_during_pause) {
+  Initialization();
+  GameState_t *gs = get_game_state();
+  GameInfo_t gi = updateCurrentState();
+
+  userInput(get_key('r'), 0);
+  userInput(get_key(ERR), 0);
+  userInput(get_key('p'), 0);
+  ck_assert_int_eq(gs->pause, true);
+
+  userInput(get_key('q'), 0);
+  ck_assert_int_eq(gs->is_playing, false);
+
+  free_game_info(&gi);
+}
+END_TEST
+
+START_TEST(high_score_update) {
+  Initialization();
+  GameState_t *gs = get_game_state();
+  GameInfo_t gi = updateCurrentState();
+
+  gs->score = 1000;
+  scoring_and_level(gs, 4);
+  ck_assert_int_eq(gs->high_score, 2500);
+
+  end_game(gs);
+  free_game_info(&gi);
+}
+END_TEST
+
+START_TEST(check_spawn_collision_no_collision) {
+  Initialization();
+  GameState_t *gs = get_game_state();
+  GameInfo_t gi = updateCurrentState();
+
+  for (int i = 0; i < FIELD_Y; i++) {
+    for (int j = 0; j < FIELD_X; j++) {
+      gs->field[i][j] = 0;
+    }
+  }
+  gs->figure = figure_gen(&gs->figure_size);
+  ck_assert_int_eq(check_spawn_collision(gs), false);
+
+  end_game(gs);
+  free_game_info(&gi);
+}
+END_TEST
+
+START_TEST(check_collision_no_collision) {
+  Initialization();
+  GameState_t *gs = get_game_state();
+  GameInfo_t gi = updateCurrentState();
+  for (int i = 0; i < FIELD_Y; i++) {
+    for (int j = 0; j < FIELD_X; j++) {
+      gs->field[i][j] = 0;
+    }
+  }
+  gs->figure = figure_gen(&gs->figure_size);
+  gs->x = 3;
+  gs->y = 0;
+  ck_assert_int_eq(check_collision(gs), false);
+
+  end_game(gs);
+  free_game_info(&gi);
+}
+END_TEST
+
+START_TEST(collision_adds_figure_to_field) {
+  Initialization();
+  GameState_t *gs = get_game_state();
+  GameInfo_t gi = updateCurrentState();
+  gs->figure = figure_gen(&gs->figure_size);
+  gs->x = 3;
+  gs->y = 0;
+  collision(gs);
+  for (int i = 0; i < gs->figure_size; i++) {
+    for (int j = 0; j < gs->figure_size; j++) {
+      if (gs->figure[i][j] == 1) {
+        ck_assert_int_eq(gs->field[gs->y + i][gs->x + j], 1);
+      }
+    }
+  }
+  ck_assert_int_eq(gs->status, Spawn);
+
+  end_game(gs);
+  free_game_info(&gi);
+}
+END_TEST
+
 START_TEST(init_1) {
   Initialization();
   GameState_t *gs = get_game_state();
@@ -20,30 +110,6 @@ START_TEST(init_2) {
   ck_assert_int_eq(gs->level, 1);
 
   end_game(gs);
-  free_game_info(&gi);
-}
-END_TEST
-
-START_TEST(init_3) {
-  Initialization();
-  GameState_t *gs = get_game_state();
-  GameInfo_t gi = updateCurrentState();
-
-  ck_assert_int_eq(gs->pause, false);
-
-  end_game(gs);
-  free_game_info(&gi);
-}
-END_TEST
-
-START_TEST(init_4) {
-  Initialization();
-  GameState_t *gs = get_game_state();
-  GameInfo_t gi = updateCurrentState();
-
-  userInput(get_key('q'), 0);
-  ck_assert_int_eq(gs->is_playing, false);
-
   free_game_info(&gi);
 }
 END_TEST
@@ -132,6 +198,30 @@ START_TEST(moving_down) {
   ck_assert_int_eq(gs->status, Moving);
 
   end_game(gs);
+  free_game_info(&gi);
+}
+END_TEST
+
+START_TEST(init_3) {
+  Initialization();
+  GameState_t *gs = get_game_state();
+  GameInfo_t gi = updateCurrentState();
+
+  ck_assert_int_eq(gs->pause, false);
+
+  end_game(gs);
+  free_game_info(&gi);
+}
+END_TEST
+
+START_TEST(init_4) {
+  Initialization();
+  GameState_t *gs = get_game_state();
+  GameInfo_t gi = updateCurrentState();
+
+  userInput(get_key('q'), 0);
+  ck_assert_int_eq(gs->is_playing, false);
+
   free_game_info(&gi);
 }
 END_TEST
@@ -252,96 +342,6 @@ START_TEST(pause_and_resume) {
 }
 END_TEST
 
-START_TEST(terminate_during_pause) {
-  Initialization();
-  GameState_t *gs = get_game_state();
-  GameInfo_t gi = updateCurrentState();
-
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
-  userInput(get_key('p'), 0);
-  ck_assert_int_eq(gs->pause, true);
-
-  userInput(get_key('q'), 0);
-  ck_assert_int_eq(gs->is_playing, false);
-
-  free_game_info(&gi);
-}
-END_TEST
-
-START_TEST(high_score_update) {
-  Initialization();
-  GameState_t *gs = get_game_state();
-  GameInfo_t gi = updateCurrentState();
-
-  gs->score = 1000;
-  scoring_and_level(gs, 4);
-  ck_assert_int_eq(gs->high_score, 2500);
-
-  end_game(gs);
-  free_game_info(&gi);
-}
-END_TEST
-
-START_TEST(check_spawn_collision_no_collision) {
-  Initialization();
-  GameState_t *gs = get_game_state();
-  GameInfo_t gi = updateCurrentState();
-
-  for (int i = 0; i < FIELD_Y; i++) {
-    for (int j = 0; j < FIELD_X; j++) {
-      gs->field[i][j] = 0;
-    }
-  }
-  gs->figure = figure_gen(&gs->figure_size);
-  ck_assert_int_eq(check_spawn_collision(gs), false);
-
-  end_game(gs);
-  free_game_info(&gi);
-}
-END_TEST
-
-START_TEST(check_collision_no_collision) {
-  Initialization();
-  GameState_t *gs = get_game_state();
-  GameInfo_t gi = updateCurrentState();
-  for (int i = 0; i < FIELD_Y; i++) {
-    for (int j = 0; j < FIELD_X; j++) {
-      gs->field[i][j] = 0;
-    }
-  }
-  gs->figure = figure_gen(&gs->figure_size);
-  gs->x = 3;
-  gs->y = 0;
-  ck_assert_int_eq(check_collision(gs), false);
-
-  end_game(gs);
-  free_game_info(&gi);
-}
-END_TEST
-
-START_TEST(collision_adds_figure_to_field) {
-  Initialization();
-  GameState_t *gs = get_game_state();
-  GameInfo_t gi = updateCurrentState();
-  gs->figure = figure_gen(&gs->figure_size);
-  gs->x = 3;
-  gs->y = 0;
-  collision(gs);
-  for (int i = 0; i < gs->figure_size; i++) {
-    for (int j = 0; j < gs->figure_size; j++) {
-      if (gs->figure[i][j] == 1) {
-        ck_assert_int_eq(gs->field[gs->y + i][gs->x + j], 1);
-      }
-    }
-  }
-  ck_assert_int_eq(gs->status, Spawn);
-
-  end_game(gs);
-  free_game_info(&gi);
-}
-END_TEST
-
 START_TEST(go_left_moves_figure) {
   Initialization();
   GameState_t *gs = get_game_state();
@@ -453,39 +453,115 @@ START_TEST(scoring_and_level_level_up) {
 }
 END_TEST
 
+START_TEST(timer_test) {
+  GameState_t *gs = get_game_state();
+  gs->time = get_time() - 1000;
+
+  ck_assert_int_eq(timer(gs, 500), true);
+
+  gs->time = get_time();
+  ck_assert_int_eq(timer(gs, 1000), false);
+
+  end_game(gs);
+}
+END_TEST
+
+START_TEST(go_rotate_general_case) {
+  Initialization();
+  GameState_t *gs = get_game_state();
+  GameInfo_t gi = updateCurrentState();
+
+  gs->figure_size = 3;
+  gs->figure = create_matrix(3, 3);
+
+  gs->figure[0][1] = 1;
+  gs->figure[1][0] = 1;
+  gs->figure[1][1] = 1;
+  gs->figure[1][2] = 1;
+
+  int **original_figure = create_matrix(3, 3);
+  copy_matrix(3, 3, gs->figure, original_figure);
+
+  go_rotate(gs);
+
+  ck_assert_int_eq(gs->figure[1][0], original_figure[0][1]);
+  ck_assert_int_eq(gs->figure[2][1], original_figure[1][0]);
+
+  free_matrix(3, original_figure);
+  end_game(gs);
+  free_game_info(&gi);
+}
+END_TEST
+
+START_TEST(go_rotate_i_piece_horizontal) {
+  Initialization();
+  GameState_t *gs = get_game_state();
+  GameInfo_t gi = updateCurrentState();
+
+  gs->figure_size = 4;
+  gs->figure = create_matrix(4, 4);
+  gs->figure[1][0] = 1;
+  gs->figure[1][1] = 1;
+  gs->figure[1][2] = 1;
+  gs->figure[1][3] = 1;
+
+  go_rotate(gs);
+
+  ck_assert_int_eq(gs->figure[0][1], 1);
+  ck_assert_int_eq(gs->figure[1][1], 1);
+  ck_assert_int_eq(gs->figure[2][1], 1);
+  ck_assert_int_eq(gs->figure[3][1], 1);
+
+  for (int i = 0; i < 4; i++) {
+    for (int j = 0; j < 4; j++) {
+      if (i != 1 && j != 1) {
+        ck_assert_int_eq(gs->figure[i][j], 0);
+      }
+    }
+  }
+
+  end_game(gs);
+  free_game_info(&gi);
+}
+END_TEST
+
 Suite *tetris_suite() {
   Suite *s = suite_create("tetris_suite");
   TCase *tc = tcase_create("tetris_tc");
 
-  tcase_add_test(tc, init_1);
-  tcase_add_test(tc, init_2);
-  tcase_add_test(tc, init_3);
-  tcase_add_test(tc, init_4);
-  tcase_add_test(tc, start_1);
-  tcase_add_test(tc, spawn_1);
-  tcase_add_test(tc, spawn_2);
-  tcase_add_test(tc, moving_left);
-  tcase_add_test(tc, moving_right);
-  tcase_add_test(tc, moving_down);
-  tcase_add_test(tc, moving_action);
-  tcase_add_test(tc, moving_pause);
-  tcase_add_test(tc, moving_terminate);
-  tcase_add_test(tc, attaching_1);
-  tcase_add_test(tc, gameover_1);
-  tcase_add_test(tc, rotate_figure);
-  tcase_add_test(tc, pause_and_resume);
   tcase_add_test(tc, terminate_during_pause);
   tcase_add_test(tc, high_score_update);
   tcase_add_test(tc, check_spawn_collision_no_collision);
   tcase_add_test(tc, check_collision_no_collision);
   tcase_add_test(tc, collision_adds_figure_to_field);
+  tcase_add_test(tc, init_1);
+  tcase_add_test(tc, init_2);
+  tcase_add_test(tc, moving_action);
+  tcase_add_test(tc, moving_pause);
+  tcase_add_test(tc, init_3);
+  tcase_add_test(tc, init_4);
+  tcase_add_test(tc, start_1);
+  tcase_add_test(tc, moving_left);
+  tcase_add_test(tc, moving_right);
+  tcase_add_test(tc, moving_down);
+  tcase_add_test(tc, moving_terminate);
+  tcase_add_test(tc, attaching_1);
+  tcase_add_test(tc, gameover_1);
+  tcase_add_test(tc, rotate_figure);
+  tcase_add_test(tc, pause_and_resume);
   tcase_add_test(tc, go_left_moves_figure);
   tcase_add_test(tc, lines_proccesing_removes_single_line);
   tcase_add_test(tc, scoring_and_level_single_line);
   tcase_add_test(tc, scoring_and_level_level_up);
   tcase_add_test(tc, figure_move_left);
+  tcase_add_test(tc, spawn_1);
+  tcase_add_test(tc, spawn_2);
   tcase_add_test(tc, go_left_no_move_at_left_edge);
   tcase_add_test(tc, lines_proccesing_score_increase);
+  tcase_add_test(tc, timer_test);
+  tcase_add_test(tc, go_rotate_general_case);
+  tcase_add_test(tc, go_rotate_i_piece_horizontal);
+
   suite_add_tcase(s, tc);
   return s;
 }

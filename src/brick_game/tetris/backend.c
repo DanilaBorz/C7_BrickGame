@@ -147,7 +147,6 @@ void figure_spawn(GameState_t *gs) {
 
 bool check_collision(GameState_t *gs) {
   bool flag = false;
-
   for (int i = 0; i < gs->figure_size && !flag; i++) {
     for (int j = 0; j < gs->figure_size && !flag; j++) {
       int x = gs->x + j;
@@ -158,7 +157,6 @@ bool check_collision(GameState_t *gs) {
         flag = true;
     }
   }
-
   return flag;
 }
 
@@ -186,7 +184,13 @@ void go_left(GameState_t *gs) {
     }
   }
   if (flag) gs->x--;
-  gs->status = check_collision(gs) ? Attaching : Moving;
+  if (check_collision(gs)) {
+    if (timer(gs, 500)) {
+      gs->status = Attaching;
+    }
+  } else {
+    gs->status = Moving;
+  }
 }
 
 void go_right(GameState_t *gs) {
@@ -202,7 +206,13 @@ void go_right(GameState_t *gs) {
     }
   }
   if (flag) gs->x++;
-  gs->status = check_collision(gs) ? Attaching : Moving;
+  if (check_collision(gs)) {
+    if (timer(gs, 500)) {
+      gs->status = Attaching;
+    }
+  } else {
+    gs->status = Moving;
+  }
 }
 
 void go_down(GameState_t *gs) {
@@ -210,7 +220,9 @@ void go_down(GameState_t *gs) {
     gs->y++;
     gs->status = Moving;
   } else {
-    gs->status = Attaching;
+    if (timer(gs, 500)) {
+      gs->status = Attaching;
+    }
   }
 }
 
@@ -275,9 +287,7 @@ void figure_move(GameState_t *gs, UserAction_t action) {
     gs->pause = !gs->pause;
   else if (action == Terminate)
     end_game(gs);
-
-  if (timer(gs, 1100 - (gs->level * (100))) && !gs->pause)
-    gs->status = Shifting;
+  if (timer(gs, 700 - (gs->level * (60))) && !gs->pause) gs->status = Shifting;
 }
 
 void update_field(GameState_t *gs, int **field) {

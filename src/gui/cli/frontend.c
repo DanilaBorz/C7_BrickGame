@@ -66,10 +66,6 @@ WINDOW *print_game_field(GameInfo_t gi) {
         wattron(game_window, COLOR_PAIR(5));
         mvwprintw(game_window, i + 1, 3 * j + 1, "   ");
         wattroff(game_window, COLOR_PAIR(5));
-      } else {
-        wattron(game_window, COLOR_PAIR(1));
-        mvwprintw(game_window, i + 1, 3 * j + 1, "  .");
-        wattroff(game_window, COLOR_PAIR(1));
       }
     }
   }

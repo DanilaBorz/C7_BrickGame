@@ -48,6 +48,7 @@ typedef struct {
   int score;
   int high_score;
   int level;
+
 } GameState_t;
 
 long long get_time();
