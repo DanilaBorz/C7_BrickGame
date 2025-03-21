@@ -1,7 +1,7 @@
 SHELL = /bin/sh
 
 CFLAGS = -Wall -Wextra -Werror -std=c11
-LDFLAGS = -lcheck -lm -lncurses -lsubunit
+LDFLAGS = -lcheck -lm -lncurses 
 SRC = brick_game/tetris/backend.c gui/cli/frontend.c brick_game/tetris/tetris.c
 GCOV_FLAGS = --coverage -fprofile-arcs -ftest-coverage
 
@@ -20,19 +20,19 @@ endif
 all: clear install
 
 libtetris.a: $(SRC)
+	rm -rf game
 	mkdir -p game 
 	gcc $(CFLAGS) -c $(SRC) -I./brick_game/tetris
 	ar rcs game/libtetris.a *.o
-	mv *.o game/ 
+	mv *.o game/  
+	rm -f game/*.o
 
 
 install: clean libtetris.a
-	gcc $(CFLAGS) brick_game/tetris/tetris.c -o tetris -L./game -ltetris $(LDFLAGS)
-
-
+	gcc $(CFLAGS) brick_game/tetris/tetris.c -o game/tetris -L./game -ltetris $(LDFLAGS)
 
 run: install
-	./tetris
+	./game/tetris
 
 uninstall:
 	rm -rf tetris 
@@ -41,8 +41,9 @@ uninstall:
 clean:
 	rm -rf game
 	rm -rf gcov
-	rm -f tetris
 	rm -f unit_test/unit_test
+	rm -f unit_test/high_score.txt
+	rm -f high_score.txt
 
 test: clean libtetris.a
 	gcc $(CFLAGS) unit_test/unit_test.c -o unit_test/unit_test -L./game -ltetris $(LDFLAGS_TEST) #  -L./game -ltetris $(LDFLAGS)
