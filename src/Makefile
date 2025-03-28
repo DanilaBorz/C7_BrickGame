@@ -27,7 +27,7 @@ else
     LDFLAGS_TEST = -lcheck
 endif
 
-.PHONY: all lib install uninstall test gcov_report format format-fix cppcheck valgrind clean clear
+.PHONY: all lib install uninstall test gcov_report format format-fix cppcheck valgrind clean clear dvi
 
 all: clear install
 
@@ -63,6 +63,9 @@ gcov_report: clean
 	lcov --capture --directory . --output-file gcov/coverage.info
 	lcov --remove gcov/coverage.info '*unit_test/*' --output-file gcov/coverage.info
 	genhtml -o gcov/report gcov/coverage.info
+	
+doxygen:
+	doxygen Doxyfile
 
 # Code quality targets
 format:
@@ -88,6 +91,6 @@ clean:
 	rm -f unit_test/unit_test
 	rm -f unit_test/high_score.txt
 	rm -f high_score.txt
-
+	rm -rf doxygen
 clear:
 	clear

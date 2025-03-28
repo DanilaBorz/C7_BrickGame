@@ -5,12 +5,12 @@ START_TEST(terminate_during_pause) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
-  userInput(get_key('p'), 0);
+  userInput(Start, 0);  // 'r' -> Start
+  userInput(-1, 0);     // ERR -> -1 (невалидное действие)
+  userInput(Pause, 0);  // 'p' -> Pause
   ck_assert_int_eq(gs->pause, true);
 
-  userInput(get_key('q'), 0);
+  userInput(Terminate, 0);  // 'q' -> Terminate
   ck_assert_int_eq(gs->is_playing, false);
 
   free_game_info(&gi);
@@ -116,7 +116,7 @@ START_TEST(start_1) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
+  userInput(Start, 0);  // 'r' -> Start
   ck_assert_int_eq(gs->status, Spawn);
 
   end_game(gs);
@@ -129,8 +129,8 @@ START_TEST(spawn_1) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key('q'), 0);
+  userInput(Start, 0);      // 'r' -> Start
+  userInput(Terminate, 0);  // 'q' -> Terminate
   ck_assert_int_eq(gs->is_playing, false);
 
   free_game_info(&gi);
@@ -142,8 +142,8 @@ START_TEST(spawn_2) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
+  userInput(Start, 0);  // 'r' -> Start
+  userInput(-1, 0);     // ERR -> -1 (невалидное действие)
   ck_assert_int_eq(gs->status, Moving);
 
   end_game(gs);
@@ -156,9 +156,9 @@ START_TEST(moving_left) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
-  userInput(get_key(KEY_LEFT), 0);
+  userInput(Start, 0);  // 'r' -> Start
+  userInput(-1, 0);     // ERR -> -1 (невалидное действие)
+  userInput(Left, 0);   // KEY_LEFT -> Left
   ck_assert_int_eq(gs->pause, false);
   ck_assert_int_eq(gs->status, Moving);
 
@@ -172,9 +172,9 @@ START_TEST(moving_right) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
-  userInput(get_key(KEY_RIGHT), 0);
+  userInput(Start, 0);  // 'r' -> Start
+  userInput(-1, 0);     // ERR -> -1 (невалидное действие)
+  userInput(Right, 0);  // KEY_RIGHT -> Right
   ck_assert_int_eq(gs->pause, false);
   ck_assert_int_eq(gs->status, Moving);
 
@@ -188,9 +188,9 @@ START_TEST(moving_down) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
-  userInput(get_key(KEY_DOWN), 0);
+  userInput(Start, 0);  // 'r' -> Start
+  userInput(-1, 0);     // ERR -> -1 (невалидное действие)
+  userInput(Down, 0);   // KEY_DOWN -> Down
   ck_assert_int_eq(gs->pause, false);
   ck_assert_int_eq(gs->status, Spawn);
 
@@ -216,7 +216,7 @@ START_TEST(init_4) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('q'), 0);
+  userInput(Terminate, 0);  // 'q' -> Terminate
   ck_assert_int_eq(gs->is_playing, false);
 
   free_game_info(&gi);
@@ -228,9 +228,9 @@ START_TEST(moving_action) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
-  userInput(get_key('w'), 0);
+  userInput(Start, 0);   // 'r' -> Start
+  userInput(-1, 0);      // ERR -> -1 (невалидное действие)
+  userInput(Action, 0);  // 'w' -> Action
   ck_assert_int_eq(gs->pause, false);
   ck_assert_int_eq(gs->status, Moving);
 
@@ -244,9 +244,9 @@ START_TEST(moving_pause) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
-  userInput(get_key('p'), 0);
+  userInput(Start, 0);  // 'r' -> Start
+  userInput(-1, 0);     // ERR -> -1 (невалидное действие)
+  userInput(Pause, 0);  // 'p' -> Pause
   ck_assert_int_eq(gs->pause, true);
   ck_assert_int_eq(gs->status, Moving);
 
@@ -260,9 +260,9 @@ START_TEST(moving_terminate) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
-  userInput(get_key('q'), 0);
+  userInput(Start, 0);      // 'r' -> Start
+  userInput(-1, 0);         // ERR -> -1 (невалидное действие)
+  userInput(Terminate, 0);  // 'q' -> Terminate
   ck_assert_int_eq(gs->is_playing, false);
   ck_assert_int_eq(gs->status, Moving);
 
@@ -283,7 +283,6 @@ START_TEST(go_down_moves_figure) {
   go_down(gs);
 
   ck_assert_int_eq(gs->y, initial_y + 1);
-
   ck_assert_int_eq(gs->status, Moving);
 
   end_game(gs);
@@ -296,9 +295,9 @@ START_TEST(gameover_1) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
+  userInput(Start, 0);  // 'r' -> Start
   while (gs->status != GameOver && gs->is_playing) {
-    userInput(get_key(KEY_DOWN), 0);
+    userInput(Down, 0);  // KEY_DOWN -> Down
   }
   ck_assert_int_eq(gs->is_playing, false);
   ck_assert_int_eq(gs->status, GameOver);
@@ -313,9 +312,9 @@ START_TEST(rotate_figure) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
-  userInput(get_key('w'), 0);
+  userInput(Start, 0);   // 'r' -> Start
+  userInput(-1, 0);      // ERR -> -1 (невалидное действие)
+  userInput(Action, 0);  // 'w' -> Action
   ck_assert_int_eq(gs->status, Moving);
 
   end_game(gs);
@@ -328,12 +327,12 @@ START_TEST(pause_and_resume) {
   GameState_t *gs = get_game_state();
   GameInfo_t gi = updateCurrentState();
 
-  userInput(get_key('r'), 0);
-  userInput(get_key(ERR), 0);
-  userInput(get_key('p'), 0);
+  userInput(Start, 0);  // 'r' -> Start
+  userInput(-1, 0);     // ERR -> -1 (невалидное действие)
+  userInput(Pause, 0);  // 'p' -> Pause
   ck_assert_int_eq(gs->pause, true);
 
-  userInput(get_key('p'), 0);
+  userInput(Pause, 0);  // 'p' -> Pause (снятие паузы)
   ck_assert_int_eq(gs->pause, false);
 
   end_game(gs);

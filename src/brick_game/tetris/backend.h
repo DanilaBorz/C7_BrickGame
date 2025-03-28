@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <sys/time.h>
 
+#include "../../gui/cli/frontend.h"
 #include "tetris.h"
 
 typedef enum {
@@ -42,17 +43,6 @@ typedef struct {
 
 } GameState_t;
 
-typedef enum {
-  Start,
-  Pause,
-  Terminate,
-  Left,
-  Right,
-  Up,
-  Down,
-  Action
-} UserAction_t;
-
 long long get_time();
 bool timer(GameState_t *gs, int delay);
 int **create_matrix(int Y, int X);
@@ -82,5 +72,4 @@ GameInfo_t updateCurrentState();
 GameState_t *get_game_state();
 bool check_spawn_collision(GameState_t *gs);
 void scoring_and_level(GameState_t *gs, int lines);
-UserAction_t get_key();
 #endif
