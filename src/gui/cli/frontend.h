@@ -9,17 +9,6 @@
 
 #include <ncurses.h>
 
-typedef enum {
-  Start,
-  Pause,
-  Terminate,
-  Left,
-  Right,
-  Up,
-  Down,
-  Action
-} UserAction_t;
-
 typedef struct {
   int **field;
   int **next;
@@ -39,5 +28,4 @@ void init_colors();
 void render(GameInfo_t gi);
 WINDOW *print_game_field(GameInfo_t gi);
 void game_loop();
-UserAction_t get_key();
 #endif

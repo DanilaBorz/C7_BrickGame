@@ -80,7 +80,7 @@ START_TEST(collision_adds_figure_to_field) {
       }
     }
   }
-  ck_assert_int_eq(gs->status, Spawn);
+  ck_assert_int_eq(gs->status, GameOver);
 
   end_game(gs);
   free_game_info(&gi);

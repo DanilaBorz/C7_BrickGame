@@ -111,7 +111,7 @@ bool check_spawn_collision(GameState_t *gs) {
     for (int j = 0; j < gs->figure_size; j++) {
       int x = gs->x + j;
       int y = gs->y + i;
-      if (gs->figure[i][j] == 1 && (y < 0 || y >= FIELD_Y || x < 0 ||
+      if (gs->figure[i][j] == 1 && (y == 0 && gs->field[y][x] == 1) && (y < 0 || y >= FIELD_Y || x < 0 ||
                                     x >= FIELD_X || gs->field[y][x] == 1)) {
         return true;
       }
@@ -168,7 +168,12 @@ void collision(GameState_t *gs) {
     }
   }
   lines_proccesing(gs);
-  gs->status = Spawn;
+  if (!check_spawn_collision(gs))
+    gs->status = Spawn;
+  else {
+    gs->status = GameOver;
+    gs->is_playing = false;
+  }
 }
 
 void go_left(GameState_t *gs) {
@@ -177,20 +182,20 @@ void go_left(GameState_t *gs) {
     for (int j = 0; j < gs->figure_size; j++) {
       int x = gs->x + j - 1;
       int y = gs->y + i;
-      if (gs->figure[i][j] == 1 &&
+      if (gs->figure[i][j] == 1  &&
           (x < 0 || x >= FIELD_X || gs->field[y][x] == 1)) {
         flag = false;
       }
     }
   }
-  if (flag) gs->x--;
   if (check_collision(gs)) {
-    if (timer(gs, 500)) {
       gs->status = Attaching;
+      flag = false;
     }
-  } else {
+  else {
     gs->status = Moving;
   }
+  if (flag) gs->x--;
 }
 
 void go_right(GameState_t *gs) {
@@ -205,14 +210,14 @@ void go_right(GameState_t *gs) {
       }
     }
   }
-  if (flag) gs->x++;
   if (check_collision(gs)) {
-    if (timer(gs, 500)) {
       gs->status = Attaching;
+      flag = false;
     }
-  } else {
+  else {
     gs->status = Moving;
   }
+  if (flag) gs->x++;
 }
 
 void go_down(GameState_t *gs) {
@@ -220,9 +225,7 @@ void go_down(GameState_t *gs) {
     gs->y++;
     gs->status = Moving;
   } else {
-    if (timer(gs, 500)) {
       gs->status = Attaching;
-    }
   }
 }
 
@@ -470,4 +473,25 @@ void lines_proccesing(GameState_t *gs) {
 GameState_t *get_game_state() {
   static GameState_t gs;
   return &gs;
+}
+
+UserAction_t get_key(int ch) {
+  UserAction_t action = {-1};
+
+  if (ch == 'r' || ch == 'R') {
+    action = Start;
+  } else if (ch == 'p' || ch == 'P')
+    action = Pause;
+  else if (ch == 'q' || ch == 'Q')
+    action = Terminate;
+  else if (ch == KEY_LEFT)
+    action = Left;
+  else if (ch == KEY_RIGHT)
+    action = Right;
+  else if (ch == KEY_DOWN)
+    action = Down;
+  else if (ch == 'w' || ch == 'W')
+    action = Action;
+
+  return action;
 }
