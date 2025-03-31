@@ -61,9 +61,10 @@ void init_colors() {
  *
  * @param gi The game state.
  */
-void render(GameInfo_t gi) {
+void render() {
   refresh();
-  WINDOW *game_window = print_game_field(gi);
+  GameInfo_t info = updateCurrentState();
+  WINDOW *game_window = print_game_field(info);
   wrefresh(game_window);
 
   if (game_window != NULL) {
@@ -73,12 +74,12 @@ void render(GameInfo_t gi) {
   WINDOW *info_window = newwin(9, 30, 1, CONTROLS_X + GAME_FIELD_X + 5);
   wattron(info_window, COLOR_PAIR(1));
   mvwprintw(info_window, 1, 1, "T - E - T - R - I - S");
-  mvwprintw(info_window, 3, 1, "Score: %d", gi.score);
-  mvwprintw(info_window, 4, 1, "High Score: %d", gi.high_score);
-  mvwprintw(info_window, 5, 1, "Level: %d", gi.level);
-  mvwprintw(info_window, 6, 1, "Speed: %d", gi.speed);
+  mvwprintw(info_window, 3, 1, "Score: %d", info.score);
+  mvwprintw(info_window, 4, 1, "High Score: %d", info.high_score);
+  mvwprintw(info_window, 5, 1, "Level: %d", info.level);
+  mvwprintw(info_window, 6, 1, "Speed: %d", info.speed);
 
-  if (gi.pause) {
+  if (info.pause) {
     mvwprintw(info_window, 8, 1, "Game Paused");
   }
   wattroff(info_window, COLOR_PAIR(1));
@@ -88,9 +89,9 @@ void render(GameInfo_t gi) {
                                       CONTROLS_X + GAME_FIELD_X + 5);
   wattron(next_figure_window, COLOR_PAIR(1));
   mvwprintw(next_figure_window, 0, 1, "Next:");
-  for (int i = 0; i < gi.next_size; i++) {
-    for (int j = 0; j < gi.next_size; j++) {
-      if (gi.next[i][j] == 1) {
+  for (int i = 0; i < info.next_size; i++) {
+    for (int j = 0; j < info.next_size; j++) {
+      if (info.next[i][j] == 1) {
         wattron(next_figure_window, COLOR_PAIR(5));
         mvwprintw(next_figure_window, i + 2, j * 3 + 1, "   ");
         wattroff(next_figure_window, COLOR_PAIR(5));
@@ -99,6 +100,8 @@ void render(GameInfo_t gi) {
   }
   wrefresh(next_figure_window);
   delwin(next_figure_window);
+  free_matrix(FIELD_Y, info.field);
+  free_matrix(info.next_size, info.next);
 }
 
 /**
@@ -109,17 +112,17 @@ void render(GameInfo_t gi) {
  * 0s represent empty blocks and 1s represent blocks that are occupied by the
  * current figure. The function does not modify the game state.
  *
- * @param gi The GameInfo_t structure to be used for printing the game field.
+ * @param in The GameInfo_t structure to be used for printing the game field.
  *
  * @return A pointer to the game field window.
  */
-WINDOW *print_game_field(GameInfo_t gi) {
+WINDOW *print_game_field(GameInfo_t info) {
   WINDOW *game_window =
       newwin(GAME_FIELD_Y, GAME_FIELD_X, TOP_MARGIN, CONTROLS_X + 1);
   box(game_window, 0, 0);
   for (int i = 0; i < FIELD_Y; i++) {
     for (int j = 0; j < FIELD_X; j++) {
-      if (gi.field[i][j] == 1) {
+      if (info.field[i][j] == 1) {
         wattron(game_window, COLOR_PAIR(5));
         mvwprintw(game_window, i + 1, 3 * j + 1, "   ");
         wattroff(game_window, COLOR_PAIR(5));

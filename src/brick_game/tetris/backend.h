@@ -18,7 +18,7 @@
  * @def X_START
  * @brief Initial x position of the figure in the game field.
  */
-#define X_START 4
+#define X_START 3
 /**
  * @def Y_START
  * @brief Initial y position of the figure in the game field.
@@ -40,7 +40,6 @@
 #include <stdlib.h>
 #include <sys/time.h>
 
-#include "../../gui/cli/frontend.h"
 #include "tetris.h"
 
 /**

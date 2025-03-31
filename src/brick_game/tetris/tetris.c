@@ -1,20 +1,24 @@
 #include "tetris.h"
 
 /**
- * @brief Main game loop
+ * @brief The main game loop.
  *
- * This function is the main game loop. It continuously requests user input,
- * updates the game state, and renders the game field until the game is over.
+ * Runs until the user ends the game.
+ *
+ * @details
+ * The loop runs until the game is over. During each iteration, the user input
+ * is processed and the game state is updated and rendered. The loop ends when
+ * the game is over.
+ *
+ * @returns nothing
  */
 void game_loop() {
   bool flag = true;
 
   while (flag) {
     GameState_t *gs = get_game_state();
-    GameInfo_t gi = updateCurrentState();
     int ch = getch();
-    render(gi);
-    free_game_info(&gi);
+    render();
     if (gs->status != GameOver) {
       userInput(get_key(ch), false);
     }

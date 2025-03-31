@@ -113,20 +113,7 @@ void free_matrix(int Y, int **matrix) {
 }
 
 /**
- * @brief Frees the memory allocated for the game info structure.
- *
- * This function releases the memory allocated for the game field and
- * the next figure matrix within the GameInfo_t structure.
- *
- * @param gi Pointer to the GameInfo_t structure to be freed.
- */
-/**
- * @brief Frees the memory allocated for the game info structure.
- *
- * This function releases the memory allocated for the game field and
- * the next figure matrix within the GameInfo_t structure.
- *
- * @param gi Pointer to the GameInfo_t structure to be freed.
+ * for tests
  */
 void free_game_info(GameInfo_t *gi) {
   free_matrix(FIELD_Y, gi->field);
@@ -248,6 +235,7 @@ void figure_spawn(GameState_t *gs) {
   int size;
   gs->next_figure = figure_gen(&size);
   gs->next_figure_size = size;
+  gs->x = X_START;
   if (!check_spawn_collision(gs)) gs->y = 0;
 
   if (check_spawn_collision(gs)) {
