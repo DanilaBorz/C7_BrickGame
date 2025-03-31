@@ -216,9 +216,11 @@ bool check_spawn_collision(GameState_t *gs) {
     for (int j = 0; j < gs->figure_size; j++) {
       int x = gs->x + j;
       int y = gs->y + i;
-      if (gs->figure[i][j] == 1 && (y == 0 && gs->field[y][x] == 1) &&
-          (y < 0 || y >= FIELD_Y || x < 0 || x >= FIELD_X ||
-           gs->field[y][x] == 1)) {
+      if (((gs->figure_size == 2 || gs->figure_size == 3) &&
+           gs->field[1][6] == 1) ||
+          ((gs->figure[i][j] == 1 && (y == 0 && gs->field[y][x] == 1) &&
+            (y < 0 || y >= FIELD_Y || x < 0 || x >= FIELD_X ||
+             gs->field[y][x] == 1)))) {
         return true;
       }
     }
@@ -229,11 +231,14 @@ bool check_spawn_collision(GameState_t *gs) {
 /**
  * @brief Spawns a new figure in the game.
  *
- * This function frees the current figure and assigns the next figure
- * to the current figure. It then generates a new next figure and
- * updates the game state accordingly.
+ * This function frees the current figure and sets the current figure to
+ * the next figure. It then generates a new next figure and checks if the
+ * spawned figure collides with the field or is out of bounds. If there is
+ * a collision, the game status is set to GameOver and the game is over.
+ * If there is no collision, the game status is set to Moving and the
+ * current time is set. The spawned figure is then ready to be moved.
  *
- * @param gs Pointer to the current game state.
+ * @param gs Pointer to the current game state structure.
  */
 void figure_spawn(GameState_t *gs) {
   free_matrix(gs->figure_size, gs->figure);
@@ -243,13 +248,7 @@ void figure_spawn(GameState_t *gs) {
   int size;
   gs->next_figure = figure_gen(&size);
   gs->next_figure_size = size;
-
-  if (gs->figure_size == 2) {
-    gs->x = 4;
-  } else
-    gs->x = 3;
-
-  gs->y = 0;
+  if (!check_spawn_collision(gs)) gs->y = 0;
 
   if (check_spawn_collision(gs)) {
     gs->status = GameOver;

@@ -64,9 +64,6 @@ gcov_report: clean
 	lcov --remove gcov/coverage.info '*unit_test/*' --output-file gcov/coverage.info
 	genhtml -o gcov/report gcov/coverage.info
 	
-doxygen:
-	doxygen Doxyfile
-
 # Code quality targets
 format:
 	@test -f .clang-format || (echo "Error: .clang-format file not found!" && exit 1)
@@ -94,3 +91,18 @@ clean:
 	rm -rf doxygen
 clear:
 	clear
+
+# Documentation targets
+dvi: clean
+	doxygen Doxyfile
+
+# archive targets
+dist: clean
+	mkdir -p tetris_project
+	cp -r brick_game tetris_project/
+	cp -r gui tetris_project/
+	cp -r unit_test tetris_project/
+	cp Makefile tetris_project/
+	cp Doxyfile tetris_project/
+	tar -czvf tetris_project.tar.gz tetris_project/
+	rm -rf tetris_project/

@@ -1,10 +1,38 @@
 #ifndef BACKEND_H
 #define BACKEND_H
 
+/**
+ * @file backend.h
+ * @brief Backend of the game Tetris. Contains basic constants, functions and
+ * structures for game logic.
+ * @author Danila
+ * @date 2025
+ */
+
+/**
+ * @def FIGURES
+ * @brief Number of different Tetris figures.
+ */
 #define FIGURES 7
+/**
+ * @def X_START
+ * @brief Initial x position of the figure in the game field.
+ */
 #define X_START 4
+/**
+ * @def Y_START
+ * @brief Initial y position of the figure in the game field.
+ */
 #define Y_START 0
+/**
+ * @def FIELD_Y
+ * @brief Number of rows in the game field.
+ */
 #define FIELD_Y 20
+/**
+ * @def FIELD_X
+ * @brief Number of columns in the game field.
+ */
 #define FIELD_X 10
 
 #include <math.h>
@@ -15,6 +43,19 @@
 #include "../../gui/cli/frontend.h"
 #include "tetris.h"
 
+/**
+ * @enum GameStatus_t
+ * @brief Statuses of the game.
+ * @var Initial - initial status of the game before the first spawn of the
+ * figure.
+ * @var Spawn - status of the game while spawning a new figure.
+ * @var Moving - status of the game while the figure is moving down.
+ * @var Shifting - status of the game while the figure is being shifted left or
+ * right.
+ * @var Attaching - status of the game while the figure is attaching to the
+ * field.
+ * @var GameOver - game over status of the game.
+ */
 typedef enum {
   Initial,
   Spawn,
@@ -24,6 +65,25 @@ typedef enum {
   GameOver
 } GameStatus_t;
 
+/**
+ * @struct GameState_t
+ * @brief Structure for storing the current game state.
+ * @var field - matrix of the game field.
+ * @var figure - matrix of the current figure.
+ * @var figure_size - size of the current figure.
+ * @var next_figure - matrix of the next figure to be spawned.
+ * @var next_figure_size - size of the next figure to be spawned.
+ * @var x - x position of the figure in the game field.
+ * @var y - y position of the figure in the game field.
+ * @var status - current status of the game.
+ * @var speed - speed of the game in terms of figure speed.
+ * @var pause - boolean indicating whether the game is paused.
+ * @var is_playing - boolean indicating whether the game is playing.
+ * @var time - current time of the game.
+ * @var score - current score of the game.
+ * @var high_score - high score of the game.
+ * @var level - current level of the game.
+ */
 typedef struct {
   int **field;
   int **figure;
